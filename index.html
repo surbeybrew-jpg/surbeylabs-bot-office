@@ -177,6 +177,14 @@ body:not(.v-ship) #ship{display:none!important}
 #ship section{margin-bottom:40px}
 #ship .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
 #ship .cmd{grid-column:span 2}
+#ship .cmdwrap{grid-column:span 2;position:relative;display:flex}
+#ship .cmdwrap .cmd{flex:1;min-width:0}
+#ship .sdcancel{position:absolute;right:22px;top:48px;background:none;border:0;padding:2px 0;font:inherit;font-size:12px;color:var(--faint);text-decoration:underline;cursor:pointer}
+#ship .sdcancel:hover{color:var(--text)}
+#ship .cmd.waiting{border-color:rgba(232,184,109,.55);background:rgba(30,24,14,.78)}
+#ship .cmd.waiting .t::after{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border-radius:50%;background:var(--wait);vertical-align:middle;animation:sdpulse 1.4s ease-in-out infinite}
+@keyframes sdpulse{50%{opacity:.25}}
+#ship .cmd .tag[hidden]{display:none}
 #ship .cmd[data-cmd="slips"],#ship .cmd[data-cmd="status"]{grid-column:span 3}
 #ship .cmd{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:170px;padding:22px 22px 18px;
   background:var(--glass);border:1px solid var(--line);border-radius:var(--r);color:var(--text);font:inherit;cursor:pointer;
@@ -280,13 +288,16 @@ body:not(.v-ship) #ship{display:none!important}
         <span class="d">U.S. Edge only for US. High postage flagged first. Any top-up still asks you to tap Pay. Prints labels, then 4x6 slips</span>
         <span class="st" aria-live="polite"></span>
       </button>
-      <button type="button" class="cmd" data-cmd="smartdrop" data-confirm="1">
-        <span class="tag">Tap twice</span>
+      <div class="cmdwrap" id="sd-wrap">
+      <button type="button" class="cmd" data-cmd="smartdrop" id="sd-btn">
+        <span class="tag" id="sd-tag" hidden>Done scanning</span>
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/></svg></span>
-        <span class="t">SmartDrop from scans</span>
-        <span class="d">Same as saying done after scanning. Quotes Purolator and prints the label and slip</span>
+        <span class="t">SmartDrop batch</span>
+        <span class="d">Opens Scan Station, then buys one Purolator SmartDrop label (18×18×18 in) for everything scanned</span>
         <span class="st" aria-live="polite"></span>
       </button>
+      <button type="button" class="sdcancel" id="sd-cancel" hidden>Cancel / reset</button>
+      </div>
       <button type="button" class="cmd" data-cmd="reprint">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
         <span class="t">Reprint last label</span>
@@ -311,7 +322,7 @@ body:not(.v-ship) #ship{display:none!important}
   <section>
     <h2>Recent presses</h2>
     <div class="recent" id="recent"></div>
-    <div class="foot"><span>A press sends the command to +ChitChats in chat. Nothing is bought until you tap Pay on the order card there. Full shipping run, Buy &amp; print labels and SmartDrop need a second tap to confirm.</span><button type="button" class="ghost" id="clear">Clear list</button></div>
+    <div class="foot"><span>A press sends the command to +ChitChats in chat. Nothing is bought until you tap Pay on the order card there. Full shipping run, Buy &amp; print labels and SmartDrop &ldquo;Done scanning&rdquo; need a second tap to confirm.</span><button type="button" class="ghost" id="clear">Clear list</button></div>
   </section>
 </div>
 <div class="page miss" id="ship-miss" hidden>
@@ -1048,6 +1059,7 @@ function main(){
   const COOLDOWN=5000, ARM_MS=5000;
   const TITLE={};
   document.querySelectorAll(".cmd").forEach(b=>TITLE[b.dataset.cmd]=b.querySelector(".t").textContent);
+  TITLE.smartdrop_done="SmartDrop: done scanning";
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const timeFmt=ms=>new Date(ms).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
   const dayFmt=ms=>new Date(ms).toLocaleDateString([], {month:"short",day:"numeric"});
@@ -1069,8 +1081,8 @@ function main(){
 
   function disarm(b){const s=state[b.dataset.cmd];if(s.armTimer){clearTimeout(s.armTimer);s.armTimer=null}if(s.armed){s.armed=false;b.classList.remove("armed");if(!s.busy&&Date.now()>=s.coolUntil)setSt(b,"","")}}
 
-  async function send(b){
-    const cmd=b.dataset.cmd,s=state[cmd];
+  async function send(b,cmdOver,okText){
+    const cmd=cmdOver||b.dataset.cmd,s=state[b.dataset.cmd];
     s.busy=true;b.classList.add("cool");b.classList.remove("sent","failed");
     setSt(b,"sending","Sending…");
     let ok=false,why="";
@@ -1081,16 +1093,78 @@ function main(){
     const now=Date.now();
     s.busy=false;
     recent.unshift({cmd:cmd,ts:now,ok:ok});saveRecent();renderRecent();
-    if(ok){b.classList.add("sent");setSt(b,"ok","Sent to +ChitChats at "+timeFmt(now))}
+    if(ok){b.classList.add("sent");setSt(b,"ok",okText?okText+" at "+timeFmt(now):"Sent to +ChitChats at "+timeFmt(now))}
     else{b.classList.add("failed");setSt(b,"err","Not sent ("+why+"). Try again")}
     s.coolUntil=now+COOLDOWN;
     setTimeout(()=>{b.classList.remove("cool");},COOLDOWN);
+    return ok;
   }
+
+  /* ---- SmartDrop batch: start (opens Scan Station on the PC via its listener) -> waiting -> Done scanning ---- */
+  const SDK="surbeylabs-commands:smartdrop-wait:v1";
+  const sdb=$("sd-btn"),sdTag=$("sd-tag"),sdCancel=$("sd-cancel");
+  const sdT=sdb.querySelector(".t"),sdD=sdb.querySelector(".d");
+  const SD_T0=sdT.textContent,SD_D0=sdD.textContent;
+  let sdWait=null,sdES=null; // {ts, n}
+  try{const w=JSON.parse(localStorage.getItem(SDK)||"null");if(w&&w.ts&&Date.now()-w.ts<12*3600e3)sdWait=w}catch(e){}
+  const sdSave=()=>{try{sdWait?localStorage.setItem(SDK,JSON.stringify(sdWait)):localStorage.removeItem(SDK)}catch(e){}};
+  function sdStream(on){
+    if(sdES){try{sdES.close()}catch(e){}sdES=null}
+    if(!on||!window.EventSource)return;
+    try{
+      sdES=new EventSource("https://ntfy.sh/"+encodeURIComponent(cmdKey)+"/sse?since="+Math.max(0,Math.floor(sdWait.ts/1000)-3));
+      sdES.onmessage=ev=>{
+        try{
+          const m=JSON.parse(JSON.parse(ev.data).message||"{}");
+          if(sdWait&&typeof m.sd_scans==="number"&&m.sd_since>=sdWait.ts-60000){sdWait.n=m.sd_scans;sdSave();sdRender()}
+        }catch(e){}
+      };
+    }catch(e){}
+  }
+  function sdRender(){
+    const st=state.smartdrop;
+    if(sdWait){
+      sdb.classList.add("waiting");sdTag.hidden=false;sdCancel.hidden=false;
+      sdT.textContent="Waiting for scans to complete";
+      sdD.textContent=(typeof sdWait.n==="number"?sdWait.n+(sdWait.n===1?" scan":" scans")+" so far. ":"")+"Scan Station is open on the PC. Tap Done scanning when finished.";
+    }else{
+      sdb.classList.remove("waiting");sdTag.hidden=true;sdCancel.hidden=true;
+      sdT.textContent=SD_T0;sdD.textContent=SD_D0;
+    }
+    if(st&&st.armed&&!sdWait)disarm(sdb);
+  }
+  function sdSet(w){sdWait=w;sdSave();sdRender();sdStream(!!w)}
+  async function sdClick(){
+    const s=state.smartdrop;
+    if(s.busy||Date.now()<s.coolUntil)return;
+    if(!sdWait){
+      const ok=await send(sdb,"smartdrop","Started: Scan Station opening");
+      if(ok){sdSet({ts:Date.now(),n:0});setSt(sdb,"","")}
+      return;
+    }
+    if(!s.armed){
+      s.armed=true;sdb.classList.add("armed");sdb.classList.remove("sent","failed");
+      setSt(sdb,"confirm","Buy the SmartDrop label now? Tap again to confirm");
+      s.armTimer=setTimeout(()=>{disarm(sdb);if(sdWait)setSt(sdb,"","")},ARM_MS);
+      return;
+    }
+    disarm(sdb);
+    const ok=await send(sdb,"smartdrop_done","SmartDrop sent");
+    if(ok)sdSet(null);
+  }
+  sdCancel.addEventListener("click",e=>{
+    e.stopPropagation();
+    if(!sdWait)return;
+    sdSet(null);disarm(sdb);sdb.classList.remove("sent","failed");
+    setSt(sdb,"","Waiting cancelled. Nothing sent to +ChitChats");
+    try{fetch("https://ntfy.sh/"+encodeURIComponent(cmdKey),{method:"POST",body:JSON.stringify({sd:"reset",n:Date.now().toString(36)})})}catch(err){}
+  });
 
   document.querySelectorAll(".cmd").forEach(b=>{
     const cmd=b.dataset.cmd;state[cmd]={armed:false,busy:false,coolUntil:0,armTimer:null};
     b.addEventListener("click",()=>{
       const s=state[cmd];
+      if(cmd==="smartdrop"){sdClick();return}
       if(s.busy||Date.now()<s.coolUntil)return;
       if(b.dataset.confirm&&!s.armed){
         document.querySelectorAll(".cmd.armed").forEach(o=>{if(o!==b)disarm(o)});
@@ -1103,6 +1177,7 @@ function main(){
       send(b);
     });
   });
+  if(sdWait){sdRender();sdStream(true);setSt(sdb,"","")}
 }
 $("ship-app").hidden=!CMD_OK;
 $("ship-miss").hidden=CMD_OK||!OK; // when neither key exists the full setup screen covers everything
