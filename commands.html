@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>SurbeyLabs · Shipping commands</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<style>
+:root{--bg:#07080b;--elev:#121317;--glass:rgba(18,19,24,.82);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--text:#ecece8;--muted:#9a9aa3;--faint:#6e6f78;
+--work:#7aa2ff;--wait:#e8b86d;--done:#7dce9a;--block:#ff6b6b;--idle:#9a9aa3;--r:14px;
+--font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:radial-gradient(1200px 700px at 45% 0%,#12141b 0%,#07080b 70%) fixed,var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{padding:40px 28px 72px;min-height:100vh}
+.page{max-width:1080px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 20px;margin-bottom:32px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+.eyebrow a,.back{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line2)}
+.eyebrow a:hover,.back:hover{color:var(--text)}
+h1{font-size:36px;font-weight:560;letter-spacing:-.03em;line-height:1.1}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-size:13px;color:var(--muted)}
+.navlink{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;white-space:nowrap}
+.navlink:hover{border-color:var(--line2);color:var(--text)}
+.clock{font-family:var(--mono);font-size:12px;color:var(--faint)}
+h2{font-size:11px;font-weight:550;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+section{margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.cmd{grid-column:span 2}
+.cmd[data-cmd="slips"],.cmd[data-cmd="status"]{grid-column:span 3}
+.cmd{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:170px;padding:22px 22px 18px;
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--r);color:var(--text);font:inherit;cursor:pointer;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35);
+  transition:border-color .2s,background .2s,transform .08s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cmd:hover{border-color:var(--line2);background:rgba(24,25,32,.9)}
+.cmd:active{transform:scale(.985)}
+.cmd:focus-visible{outline:2px solid var(--work);outline-offset:2px}
+.cmd .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);margin-bottom:6px}
+.cmd .ico svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cmd .t{font-size:18px;font-weight:560;letter-spacing:-.01em}
+.cmd .d{font-size:13.5px;color:var(--muted);flex:1}
+.cmd .st{display:flex;align-items:center;gap:7px;min-height:22px;font-size:12.5px;font-family:var(--mono);color:var(--faint);margin-top:4px}
+.cmd .st i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.cmd .st:empty{visibility:hidden}
+.cmd .st.ok{color:var(--done)}
+.cmd .st.err{color:var(--block)}
+.cmd .st.sending{color:var(--work)}
+.cmd .st.confirm{color:var(--wait);font-family:var(--font);font-weight:600;font-size:13.5px}
+.cmd.sent{border-color:rgba(125,206,154,.45)}
+.cmd.failed{border-color:rgba(255,107,107,.5)}
+.cmd.cool{cursor:default}
+/* prominent: Buy & print labels */
+.cmd.buy{grid-column:1/-1;order:-1;min-height:190px;border-color:rgba(122,162,255,.38);background:linear-gradient(135deg,rgba(122,162,255,.16),rgba(18,19,24,.84) 60%)}
+.cmd.buy:hover{border-color:rgba(122,162,255,.65)}
+.cmd.buy .ico{color:#cfdcff;background:rgba(122,162,255,.16);border-color:rgba(122,162,255,.35)}
+.cmd.buy .t{font-size:24px}
+.cmd.buy .d{font-size:14.5px}
+.cmd.armed{border-color:rgba(232,184,109,.7)!important;background:rgba(30,24,14,.9)!important}
+.cmd:disabled{opacity:.75}
+.tag{position:absolute;top:18px;right:18px;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:var(--wait);background:rgba(232,184,109,.12)}
+.recent{border:1px solid var(--line);border-radius:var(--r);background:var(--elev);overflow:hidden}
+.ri{display:grid;grid-template-columns:170px 1fr 110px;gap:12px;align-items:baseline;padding:11px 20px;border-top:1px solid var(--line);font-size:13px}
+.ri:first-child{border-top:0}
+.ri time{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.ri .b{font-weight:560}
+.ri .r{font-family:var(--mono);font-size:12px;text-align:right;color:var(--done)}
+.ri.fail .r{color:var(--block)}
+.empty{padding:20px;color:var(--faint);font-size:14px}
+.ghost{font-size:12px;padding:6px 12px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-family:inherit;cursor:pointer}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:var(--faint);font-size:12px;margin-top:14px}
+.setup{max-width:560px;margin:80px auto;text-align:center}
+.setup p{color:var(--muted);margin:14px 0 22px}
+.setup input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--elev);color:var(--text);font:inherit;margin-bottom:12px}
+.setup button{padding:12px 20px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--text);font:inherit;cursor:pointer}
+
+@media(max-width:640px){
+  body{padding:24px 16px 56px}
+  header{margin-bottom:24px}
+  h1{font-size:28px}
+  .right{align-items:flex-start;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .grid .cmd{grid-column:1/-1;min-height:132px;padding:18px 18px 14px}
+  .cmd.buy{grid-column:1/-1;order:-1}
+  .cmd.buy .t{font-size:22px}
+  .ri{grid-template-columns:auto 1fr auto;gap:10px;padding:10px 16px}
+  .ri time{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<div class="page" id="app" hidden>
+  <header>
+    <div><div class="eyebrow">SurbeyLabs · Bot Office · <a href="index.html">← Back to office</a></div><h1>Shipping commands</h1></div>
+    <div class="right">
+      <a class="navlink" href="index.html">Bot Office</a>
+      <span class="clock" id="clock"></span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Commands</h2>
+    <div class="grid" id="grid">
+      <button type="button" class="cmd" data-cmd="import">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
+        <span class="t">Import Etsy orders</span>
+        <span class="d">New Etsy orders into a fresh Chit Chats batch, with item details from Etsy Bot</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+      <button type="button" class="cmd buy" data-cmd="buy" data-confirm="1">
+        <span class="tag">Tap twice</span>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></span>
+        <span class="t">Buy &amp; print labels</span>
+        <span class="d">U.S. Edge only for US. High postage flagged first. Any top-up still asks you to tap Pay. Prints labels, then 4x6 slips</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+      <button type="button" class="cmd" data-cmd="smartdrop" data-confirm="1">
+        <span class="tag">Tap twice</span>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/></svg></span>
+        <span class="t">SmartDrop from scans</span>
+        <span class="d">Same as saying done after scanning. Quotes Purolator and prints the label and slip</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+      <button type="button" class="cmd" data-cmd="reprint">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
+        <span class="t">Reprint last label</span>
+        <span class="d">Last label + its packing slip to the PL80E</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+      <button type="button" class="cmd" data-cmd="slips">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+        <span class="t">Reprint packing slips</span>
+        <span class="d">Just the 4x6 slips for the latest batch</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+      <button type="button" class="cmd" data-cmd="status">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg></span>
+        <span class="t">Credit &amp; batch status</span>
+        <span class="d">Chit Chats credit, open batches, unscanned boxes</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Recent presses</h2>
+    <div class="recent" id="recent"></div>
+    <div class="foot"><span>A press sends the command to +ChitChats in chat. Nothing is bought until you tap Pay on the order card there. Buy &amp; print labels and SmartDrop need a second tap to confirm.</span><button type="button" class="ghost" id="clear">Clear list</button></div>
+  </section>
+</div>
+
+<div class="page setup" id="setup" hidden>
+  <div class="eyebrow">SurbeyLabs · Bot Office</div>
+  <h1>Commands not connected</h1>
+  <p>Open this page with your command key in the link (…/commands.html#your-key), or paste it here.</p>
+  <input id="key" placeholder="command key" autocomplete="off" spellcheck="false">
+  <button id="go">Connect</button>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const key=decodeURIComponent(location.hash.replace(/^#/,"")).trim();
+$("go").onclick=()=>{const k=$("key").value.trim();if(k){location.hash=encodeURIComponent(k);location.reload()}};
+$("key").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
+const OK=/^[A-Za-z0-9_-]{6,128}$/.test(key);
+if(!OK)$("setup").hidden=false; else {$("app").hidden=false;main()}
+addEventListener("hashchange",()=>location.reload());
+
+function main(){
+  const LS="surbeylabs-commands:recent:v1";
+  const COOLDOWN=5000, ARM_MS=5000;
+  const TITLE={};
+  document.querySelectorAll(".cmd").forEach(b=>TITLE[b.dataset.cmd]=b.querySelector(".t").textContent);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const timeFmt=ms=>new Date(ms).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  const dayFmt=ms=>new Date(ms).toLocaleDateString([], {month:"short",day:"numeric"});
+  const fullTime=ms=>{const today=dayFmt(Date.now());const d=dayFmt(ms);return (d===today?"":d+", ")+timeFmt(ms)};
+  const tick=()=>{$("clock").textContent=new Date().toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};
+  tick();setInterval(tick,15000);
+
+  let recent=[];
+  try{const s=JSON.parse(localStorage.getItem(LS)||"[]");if(Array.isArray(s))recent=s}catch(e){}
+  function saveRecent(){recent=recent.slice(0,20);try{localStorage.setItem(LS,JSON.stringify(recent))}catch(e){}}
+  function renderRecent(){
+    $("recent").innerHTML=recent.length?recent.map(r=>`<div class="ri ${r.ok?"":"fail"}"><time>${esc(fullTime(r.ts))}</time><span class="b">${esc(TITLE[r.cmd]||r.cmd)}</span><span class="r">${r.ok?"Sent":"Failed"}</span></div>`).join(""):'<div class="empty">No presses yet on this device.</div>';
+  }
+  renderRecent();
+  $("clear").onclick=()=>{recent=[];saveRecent();renderRecent()};
+
+  const state={}; // per command: {armed, busy, coolUntil, armTimer}
+  const setSt=(b,cls,txt)=>{const s=b.querySelector(".st");s.className="st "+(cls||"");s.innerHTML=txt?'<i></i>'+esc(txt):""};
+
+  function disarm(b){const s=state[b.dataset.cmd];if(s.armTimer){clearTimeout(s.armTimer);s.armTimer=null}if(s.armed){s.armed=false;b.classList.remove("armed");if(!s.busy&&Date.now()>=s.coolUntil)setSt(b,"","")}}
+
+  async function send(b){
+    const cmd=b.dataset.cmd,s=state[cmd];
+    s.busy=true;b.classList.add("cool");b.classList.remove("sent","failed");
+    setSt(b,"sending","Sending…");
+    let ok=false,why="";
+    try{
+      const res=await fetch("https://ntfy.sh/"+encodeURIComponent(key),{method:"POST",body:JSON.stringify({cmd:cmd,n:Date.now().toString(36)})});
+      ok=res.ok;if(!ok)why="HTTP "+res.status;
+    }catch(e){why="no connection"}
+    const now=Date.now();
+    s.busy=false;
+    recent.unshift({cmd:cmd,ts:now,ok:ok});saveRecent();renderRecent();
+    if(ok){b.classList.add("sent");setSt(b,"ok","Sent to +ChitChats at "+timeFmt(now))}
+    else{b.classList.add("failed");setSt(b,"err","Not sent ("+why+"). Try again")}
+    s.coolUntil=now+COOLDOWN;
+    setTimeout(()=>{b.classList.remove("cool");},COOLDOWN);
+  }
+
+  document.querySelectorAll(".cmd").forEach(b=>{
+    const cmd=b.dataset.cmd;state[cmd]={armed:false,busy:false,coolUntil:0,armTimer:null};
+    b.addEventListener("click",()=>{
+      const s=state[cmd];
+      if(s.busy||Date.now()<s.coolUntil)return;
+      if(b.dataset.confirm&&!s.armed){
+        document.querySelectorAll(".cmd.armed").forEach(o=>{if(o!==b)disarm(o)});
+        s.armed=true;b.classList.add("armed");b.classList.remove("sent","failed");
+        setSt(b,"confirm","Are you sure? Tap again to confirm");
+        s.armTimer=setTimeout(()=>disarm(b),ARM_MS);
+        return;
+      }
+      disarm(b);
+      send(b);
+    });
+  });
+}
+</script>
+</body>
+</html>
