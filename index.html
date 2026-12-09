@@ -266,10 +266,11 @@ body:not(.v-ship) #ship{display:none!important}
   <section>
     <h2>Commands</h2>
     <div class="grid" id="grid">
-      <button type="button" class="cmd" data-cmd="import">
+      <button type="button" class="cmd" data-cmd="import" data-confirm="1">
+        <span class="tag">Tap twice</span>
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
-        <span class="t">Import Etsy orders</span>
-        <span class="d">New Etsy orders into a fresh Chit Chats batch, with item details from Etsy Bot</span>
+        <span class="t">Full shipping run</span>
+        <span class="d">Import Etsy orders, enter shipping info, top up credit, buy labels, print labels + slips on PL80E</span>
         <span class="st" aria-live="polite"></span>
       </button>
       <button type="button" class="cmd buy" data-cmd="buy" data-confirm="1">
@@ -310,7 +311,7 @@ body:not(.v-ship) #ship{display:none!important}
   <section>
     <h2>Recent presses</h2>
     <div class="recent" id="recent"></div>
-    <div class="foot"><span>A press sends the command to +ChitChats in chat. Nothing is bought until you tap Pay on the order card there. Buy &amp; print labels and SmartDrop need a second tap to confirm.</span><button type="button" class="ghost" id="clear">Clear list</button></div>
+    <div class="foot"><span>A press sends the command to +ChitChats in chat. Nothing is bought until you tap Pay on the order card there. Full shipping run, Buy &amp; print labels and SmartDrop need a second tap to confirm.</span><button type="button" class="ghost" id="clear">Clear list</button></div>
   </section>
 </div>
 <div class="page miss" id="ship-miss" hidden>
