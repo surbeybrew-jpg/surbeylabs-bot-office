@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <title>SurbeyLabs · Bot Office</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <style>
 :root{--bg:#07080b;--glass:rgba(18,19,24,.82);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--text:#ecece8;--muted:#9a9aa3;--faint:#6e6f78;
---work:#7aa2ff;--wait:#e8b86d;--done:#7dce9a;--block:#ff6b6b;--idle:#9a9aa3;
+--work:#7aa2ff;--wait:#e8b86d;--done:#7dce9a;--block:#ff6b6b;--idle:#9a9aa3;--elev:#121317;--r:14px;
 --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -91,6 +92,100 @@ canvas#floor{position:fixed;inset:0;width:100%;height:100%;display:block}
 .navlink{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;white-space:nowrap}
 .navlink:hover{border-color:var(--line2);color:var(--text)}
 @media(max-width:900px){#roster{display:none}#needs{max-width:calc(100% - 32px)}}
+/* ================= View tabs (Office / Shipping commands) ================= */
+.vtabs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);flex:none}
+.vtab{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:550;padding:7px 14px;min-height:34px;border-radius:999px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.vtab:hover{color:var(--text)}
+.vtab[aria-selected="true"]{background:rgba(255,255,255,.11);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.vtab:focus-visible{outline:2px solid var(--work);outline-offset:1px}
+#tabs-float{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:8;padding:3px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#office-miss{position:fixed;inset:0;display:grid;place-items:center;z-index:7;pointer-events:none}
+#office-miss>div{max-width:520px;text-align:center;padding:24px;pointer-events:auto}
+#office-miss h2{font-size:26px;font-weight:560;letter-spacing:-.02em;margin:10px 0}
+#office-miss p{color:var(--muted)}
+.missform{display:flex;gap:8px;margin-top:18px}
+.missform input{flex:1;min-width:0;padding:12px 14px;border-radius:10px;border:1px solid var(--line2);background:#121317;color:var(--text);font:inherit}
+.missform button{padding:10px 18px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--text);font:inherit;cursor:pointer}
+/* ================= Shipping commands view ================= */
+#ship{position:relative;min-height:100vh;min-height:100dvh;padding:40px 28px 72px;font-size:15px;line-height:1.5;
+  background:radial-gradient(1200px 700px at 45% 0%,#12141b 0%,#07080b 70%) fixed}
+html:has(body.v-ship){height:auto;overflow:visible}
+body.v-ship{overflow:auto;height:auto}
+body.v-ship canvas#floor,body.v-ship #top,body.v-ship #needs,body.v-ship #roster,body.v-ship #ticker,body.v-ship #bubbles,body.v-ship #card,body.v-ship #office-miss{display:none!important}
+body:not(.v-ship) #ship{display:none!important}
+#ship .miss{max-width:560px;margin:60px auto;text-align:center}
+#ship .miss h2{font-size:28px;font-weight:560;letter-spacing:-.02em;margin:10px 0 12px;text-transform:none}
+#ship .miss p{color:var(--muted)}
+#ship .miss .missform{text-align:left}
+@media(max-width:640px){
+  #ship{padding:calc(22px + env(safe-area-inset-top,0px)) 16px calc(56px + env(safe-area-inset-bottom,0px))}
+  #ship header{margin-bottom:24px}
+}
+#ship .page{max-width:1080px;margin:0 auto}
+#ship header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 20px;margin-bottom:32px}
+#ship .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+#ship .eyebrow a,#ship .back{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line2)}
+#ship .eyebrow a:hover,#ship .back:hover{color:var(--text)}
+#ship h1{font-size:36px;font-weight:560;letter-spacing:-.03em;line-height:1.1}
+#ship .right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-size:13px;color:var(--muted)}
+#ship .navlink{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;white-space:nowrap}
+#ship .navlink:hover{border-color:var(--line2);color:var(--text)}
+#ship .clock{font-family:var(--mono);font-size:12px;color:var(--faint)}
+#ship h2{font-size:11px;font-weight:550;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+#ship section{margin-bottom:40px}
+#ship .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+#ship .cmd{grid-column:span 2}
+#ship .cmd[data-cmd="slips"],#ship .cmd[data-cmd="status"]{grid-column:span 3}
+#ship .cmd{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:170px;padding:22px 22px 18px;
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--r);color:var(--text);font:inherit;cursor:pointer;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35);
+  transition:border-color .2s,background .2s,transform .08s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#ship .cmd:hover{border-color:var(--line2);background:rgba(24,25,32,.9)}
+#ship .cmd:active{transform:scale(.985)}
+#ship .cmd:focus-visible{outline:2px solid var(--work);outline-offset:2px}
+#ship .cmd .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);margin-bottom:6px}
+#ship .cmd .ico svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ship .cmd .t{font-size:18px;font-weight:560;letter-spacing:-.01em}
+#ship .cmd .d{font-size:13.5px;color:var(--muted);flex:1}
+#ship .cmd .st{display:flex;align-items:center;gap:7px;min-height:22px;font-size:12.5px;font-family:var(--mono);color:var(--faint);margin-top:4px}
+#ship .cmd .st i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+#ship .cmd .st:empty{visibility:hidden}
+#ship .cmd .st.ok{color:var(--done)}
+#ship .cmd .st.err{color:var(--block)}
+#ship .cmd .st.sending{color:var(--work)}
+#ship .cmd .st.confirm{color:var(--wait);font-family:var(--font);font-weight:600;font-size:13.5px}
+#ship .cmd.sent{border-color:rgba(125,206,154,.45)}
+#ship .cmd.failed{border-color:rgba(255,107,107,.5)}
+#ship .cmd.cool{cursor:default}
+/* prominent: Buy & print labels */
+#ship .cmd.buy{grid-column:1/-1;order:-1;min-height:190px;border-color:rgba(122,162,255,.38);background:linear-gradient(135deg,rgba(122,162,255,.16),rgba(18,19,24,.84) 60%)}
+#ship .cmd.buy:hover{border-color:rgba(122,162,255,.65)}
+#ship .cmd.buy .ico{color:#cfdcff;background:rgba(122,162,255,.16);border-color:rgba(122,162,255,.35)}
+#ship .cmd.buy .t{font-size:24px}
+#ship .cmd.buy .d{font-size:14.5px}
+#ship .cmd.armed{border-color:rgba(232,184,109,.7)!important;background:rgba(30,24,14,.9)!important}
+#ship .cmd:disabled{opacity:.75}
+#ship .tag{position:absolute;top:18px;right:18px;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:var(--wait);background:rgba(232,184,109,.12)}
+#ship .recent{border:1px solid var(--line);border-radius:var(--r);background:var(--elev);overflow:hidden}
+#ship .ri{display:grid;grid-template-columns:170px 1fr 110px;gap:12px;align-items:baseline;padding:11px 20px;border-top:1px solid var(--line);font-size:13px}
+#ship .ri:first-child{border-top:0}
+#ship .ri time{font-family:var(--mono);font-size:12px;color:var(--faint)}
+#ship .ri .b{font-weight:560}
+#ship .ri .r{font-family:var(--mono);font-size:12px;text-align:right;color:var(--done)}
+#ship .ri.fail .r{color:var(--block)}
+#ship .empty{padding:20px;color:var(--faint);font-size:14px}
+#ship .ghost{font-size:12px;padding:6px 12px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-family:inherit;cursor:pointer}
+#ship .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:var(--faint);font-size:12px;margin-top:14px}@media(max-width:640px){
+  #ship header{margin-bottom:24px}
+  #ship h1{font-size:28px}
+  #ship .right{align-items:flex-start;flex-direction:row;flex-wrap:wrap;align-items:center}
+  #ship .grid{grid-template-columns:1fr;gap:12px}
+  #ship .grid .cmd{grid-column:1/-1;min-height:132px;padding:18px 18px 14px}
+  #ship .cmd.buy{grid-column:1/-1;order:-1}
+  #ship .cmd.buy .t{font-size:22px}
+  #ship .ri{grid-template-columns:auto 1fr auto;gap:10px;padding:10px 16px}
+  #ship .ri time{white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -99,7 +194,7 @@ canvas#floor{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="brand"><small>SurbeyLabs</small><b>Bot Office</b></div>
   <div class="chips" id="chips"></div>
   <div class="sp"></div>
-  <a class="navlink" href="commands.html">Shipping commands →</a>
+  <div class="vtabs tabs-office" role="tablist" aria-label="Views"><button type="button" class="vtab" role="tab" data-view="office" aria-selected="true">Office</button><button type="button" class="vtab" role="tab" data-view="commands" aria-selected="false">Shipping commands</button></div>
   <span class="conn" id="conn"><span class="d"></span><span id="conn-t">Connecting…</span></span>
   <span class="clock" id="clock"></span>
 </div>
@@ -108,11 +203,86 @@ canvas#floor{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="ticker" class="glass" hidden><span class="lbl">Live</span><div id="tk"><div id="tkin"></div></div></div>
 <div id="bubbles"></div>
 <div id="card" class="glass"></div>
+<div id="office-miss" hidden><div>
+  <small style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)">SurbeyLabs · Bot Office</small>
+  <h2>Office feed not connected</h2>
+  <p>This device doesn't have your office feed key yet. Open your private Bot Office link once (it holds both keys), or paste the link here.</p>
+  <div class="missform"><input id="key-om" placeholder="private link" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="go-om">Connect</button></div>
+</div></div>
+<div id="tabs-float" class="vtabs" role="tablist" aria-label="Views" hidden><button type="button" class="vtab" role="tab" data-view="office" aria-selected="true">Office</button><button type="button" class="vtab" role="tab" data-view="commands" aria-selected="false">Shipping commands</button></div>
+<div id="ship">
+<div class="page" id="ship-app" hidden>
+
+  <header>
+    <div><div class="eyebrow">SurbeyLabs · Bot Office</div><h1>Shipping commands</h1></div>
+    <div class="right">
+      <div class="vtabs tabs-ship" role="tablist" aria-label="Views"><button type="button" class="vtab" role="tab" data-view="office" aria-selected="true">Office</button><button type="button" class="vtab" role="tab" data-view="commands" aria-selected="false">Shipping commands</button></div>
+      <span class="clock" id="cmd-clock"></span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Commands</h2>
+    <div class="grid" id="grid">
+      <button type="button" class="cmd" data-cmd="import">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
+        <span class="t">Import Etsy orders</span>
+        <span class="d">New Etsy orders into a fresh Chit Chats batch, with item details from Etsy Bot</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+      <button type="button" class="cmd buy" data-cmd="buy" data-confirm="1">
+        <span class="tag">Tap twice</span>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></span>
+        <span class="t">Buy &amp; print labels</span>
+        <span class="d">U.S. Edge only for US. High postage flagged first. Any top-up still asks you to tap Pay. Prints labels, then 4x6 slips</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+      <button type="button" class="cmd" data-cmd="smartdrop" data-confirm="1">
+        <span class="tag">Tap twice</span>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/></svg></span>
+        <span class="t">SmartDrop from scans</span>
+        <span class="d">Same as saying done after scanning. Quotes Purolator and prints the label and slip</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+      <button type="button" class="cmd" data-cmd="reprint">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
+        <span class="t">Reprint last label</span>
+        <span class="d">Last label + its packing slip to the PL80E</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+      <button type="button" class="cmd" data-cmd="slips">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+        <span class="t">Reprint packing slips</span>
+        <span class="d">Just the 4x6 slips for the latest batch</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+      <button type="button" class="cmd" data-cmd="status">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg></span>
+        <span class="t">Credit &amp; batch status</span>
+        <span class="d">Chit Chats credit, open batches, unscanned boxes</span>
+        <span class="st" aria-live="polite"></span>
+      </button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Recent presses</h2>
+    <div class="recent" id="recent"></div>
+    <div class="foot"><span>A press sends the command to +ChitChats in chat. Nothing is bought until you tap Pay on the order card there. Buy &amp; print labels and SmartDrop need a second tap to confirm.</span><button type="button" class="ghost" id="clear">Clear list</button></div>
+  </section>
+</div>
+<div class="page miss" id="ship-miss" hidden>
+  <div class="eyebrow">SurbeyLabs · Bot Office</div>
+  <h2>Shipping commands not connected</h2>
+  <p>This device doesn't have your command key yet. Open your private Bot Office link once (it holds both keys), or paste the link here.</p>
+  <div class="missform"><input id="key-sm" placeholder="private link" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="go-sm">Connect</button></div>
+</div>
+</div>
 <div class="setup" id="setup" hidden><div>
   <small style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)">SurbeyLabs · Bot Office</small>
-  <h1>Feed not connected</h1>
-  <p>Open this page with your feed key in the link (…/#your-key), or paste it here.</p>
-  <input id="key" placeholder="feed key" autocomplete="off" spellcheck="false">
+  <h1>Not connected</h1>
+  <p>Open this page with your private Bot Office link (…/#o=office-key&amp;c=commands-key), or paste the link here. This device will remember it afterwards.</p>
+  <input id="key" placeholder="private link" autocomplete="off" autocapitalize="off" spellcheck="false">
   <button id="go">Connect</button>
 </div></div>
 
@@ -167,12 +337,79 @@ const SEED_FEED=[
 
 /* ================= Key / boot ================= */
 const $=id=>document.getElementById(id);
-const key=decodeURIComponent(location.hash.replace(/^#/,"")).trim();
-$("go").onclick=()=>{const k=$("key").value.trim();if(k){location.hash=encodeURIComponent(k);location.reload()}};
-$("key").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
-const OK=/^[A-Za-z0-9_-]{6,128}$/.test(key);
-if(!OK)$("setup").hidden=false;
+/* Combined private link: #o=<office feed key>&c=<commands key>.
+   Legacy links still work: a bare "#<key>" on this page is the office key;
+   commands.html turns its old bare "#<key>" into "#c=<key>" before redirecting here.
+   Keys are remembered in localStorage so the plain URL works later on this device. */
+const KEYS_LS="surbeylabs-keys:v1";
+const KEYRE=/^[A-Za-z0-9_-]{6,128}$/;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function parseKeys(text,bareAs){
+  let h=String(text||"").trim();
+  const i=h.indexOf("#");
+  if(i>=0)h=h.slice(i+1); else if(/^https?:\/\//i.test(h)||/\.html(\?|$)/i.test(h))h="";
+  try{h=decodeURIComponent(h)}catch(e){}
+  h=h.trim();
+  const out={o:"",c:""};
+  if(!h)return out;
+  if(/(^|&)[oc]=/.test(h)){
+    h.split("&").forEach(p=>{const j=p.indexOf("=");if(j<0)return;const k=p.slice(0,j),v=p.slice(j+1).trim();if((k==="o"||k==="c")&&!out[k])out[k]=v});
+  }else out[bareAs==="c"?"c":"o"]=h;
+  return out;
+}
+let stored={o:"",c:""};
+try{const j=JSON.parse(lsGet(KEYS_LS)||"null");if(j&&typeof j==="object")stored={o:String(j.o||""),c:String(j.c||"")}}catch(e){}
+const fromHash=parseKeys(location.hash,"o");
+const officeKey=KEYRE.test(fromHash.o)?fromHash.o:(KEYRE.test(stored.o)?stored.o:"");
+const cmdKey=KEYRE.test(fromHash.c)?fromHash.c:(KEYRE.test(stored.c)?stored.c:"");
+if(officeKey||cmdKey)lsSet(KEYS_LS,JSON.stringify({o:officeKey,c:cmdKey}));
+const key=officeKey; // office feed key (used by the office code below)
+const combinedHash=()=>{const p=[];if(officeKey)p.push("o="+encodeURIComponent(officeKey));if(cmdKey)p.push("c="+encodeURIComponent(cmdKey));return p.length?"#"+p.join("&"):""};
+function syncUrl(){try{history.replaceState(null,"",location.pathname+location.search+combinedHash())}catch(e){}}
+syncUrl();
+function connectWith(text){
+  const g=parseKeys(text,"o");
+  const o=KEYRE.test(g.o)?g.o:officeKey, c=KEYRE.test(g.c)?g.c:cmdKey;
+  if(!KEYRE.test(g.o)&&!KEYRE.test(g.c))return false;
+  lsSet(KEYS_LS,JSON.stringify({o:o,c:c}));
+  const p=[];if(o)p.push("o="+encodeURIComponent(o));if(c)p.push("c="+encodeURIComponent(c));
+  try{history.replaceState(null,"",location.pathname+location.search+(p.length?"#"+p.join("&"):""))}catch(e){}
+  location.reload();return true;
+}
+[["key","go"],["key-om","go-om"],["key-sm","go-sm"]].forEach(([inp,btn])=>{
+  const f=()=>{const v=$(inp).value.trim();if(v&&!connectWith(v)){$(inp).setCustomValidity&&$(inp).setCustomValidity("That doesn't look like your private link");$(inp).reportValidity&&$(inp).reportValidity()}};
+  $(btn).onclick=f;$(inp).onkeydown=e=>{if(e.key==="Enter")f()};$(inp).oninput=()=>{$(inp).setCustomValidity&&$(inp).setCustomValidity("")};
+});
+addEventListener("hashchange",()=>location.reload());
+
+const OK=KEYRE.test(officeKey);      // office feed connected
+const CMD_OK=KEYRE.test(cmdKey);     // shipping commands connected
+if(!OK&&!CMD_OK)$("setup").hidden=false;
 ["top","needs","roster","ticker"].forEach(i=>$(i).hidden=!OK);
+
+/* ================= Views: Office / Shipping commands ================= */
+let view="office";
+{
+  const q=new URLSearchParams(location.search).get("v");
+  if(q==="commands"||q==="office")view=q;
+  if(!OK&&CMD_OK)view="commands";
+}
+function setView(v,remember){
+  view=v;
+  document.body.classList.toggle("v-ship",v==="commands");
+  document.querySelectorAll(".vtab").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===v?"true":"false"));
+  const setupShown=!$("setup").hidden;
+  $("office-miss").hidden=!(!OK&&CMD_OK&&v==="office");
+  const ownTabs=v==="commands"?CMD_OK:OK; // the view's own header carries the tabs
+  $("tabs-float").hidden=setupShown||ownTabs;
+  if(remember){
+    try{const u=new URL(location.href);if(v==="commands")u.searchParams.set("v","commands");else u.searchParams.delete("v");history.replaceState(null,"",u.pathname+u.search+u.hash)}catch(e){}
+  }
+  if(v==="office"&&OK){layout();renderPanels()}
+  if(v==="commands")scrollTo(0,0);
+}
+document.querySelectorAll(".vtab").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view,true)));
 
 /* ================= State ================= */
 const LS="surbeylabs-office:v1:"+key.slice(0,6)+key.length;
@@ -526,7 +763,6 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeCard()});
 
 /* ================= Live feed (ntfy SSE) ================= */
 if(OK){
-  try{history.replaceState(null,"",location.pathname+location.search+"#"+encodeURIComponent(key))}catch(e){}
   layout();renderPanels();requestAnimationFrame(frame);
   setInterval(()=>{$("clock").textContent=fmt(Date.now()/1000,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit"})+" "+tzName()},1000);
   setInterval(renderPanels,30000);
@@ -542,6 +778,74 @@ if(OK){
   connect();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&es&&es.readyState===2)connect()});
 }
+
+setView(view,false); // apply Office / Shipping commands view before first paint work
+
+/* ================= Shipping commands (merged from commands.html) ================= */
+function main(){
+  const LS="surbeylabs-commands:recent:v1";
+  const COOLDOWN=5000, ARM_MS=5000;
+  const TITLE={};
+  document.querySelectorAll(".cmd").forEach(b=>TITLE[b.dataset.cmd]=b.querySelector(".t").textContent);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const timeFmt=ms=>new Date(ms).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  const dayFmt=ms=>new Date(ms).toLocaleDateString([], {month:"short",day:"numeric"});
+  const fullTime=ms=>{const today=dayFmt(Date.now());const d=dayFmt(ms);return (d===today?"":d+", ")+timeFmt(ms)};
+  const tick=()=>{$("cmd-clock").textContent=new Date().toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};
+  tick();setInterval(tick,15000);
+
+  let recent=[];
+  try{const s=JSON.parse(localStorage.getItem(LS)||"[]");if(Array.isArray(s))recent=s}catch(e){}
+  function saveRecent(){recent=recent.slice(0,20);try{localStorage.setItem(LS,JSON.stringify(recent))}catch(e){}}
+  function renderRecent(){
+    $("recent").innerHTML=recent.length?recent.map(r=>`<div class="ri ${r.ok?"":"fail"}"><time>${esc(fullTime(r.ts))}</time><span class="b">${esc(TITLE[r.cmd]||r.cmd)}</span><span class="r">${r.ok?"Sent":"Failed"}</span></div>`).join(""):'<div class="empty">No presses yet on this device.</div>';
+  }
+  renderRecent();
+  $("clear").onclick=()=>{recent=[];saveRecent();renderRecent()};
+
+  const state={}; // per command: {armed, busy, coolUntil, armTimer}
+  const setSt=(b,cls,txt)=>{const s=b.querySelector(".st");s.className="st "+(cls||"");s.innerHTML=txt?'<i></i>'+esc(txt):""};
+
+  function disarm(b){const s=state[b.dataset.cmd];if(s.armTimer){clearTimeout(s.armTimer);s.armTimer=null}if(s.armed){s.armed=false;b.classList.remove("armed");if(!s.busy&&Date.now()>=s.coolUntil)setSt(b,"","")}}
+
+  async function send(b){
+    const cmd=b.dataset.cmd,s=state[cmd];
+    s.busy=true;b.classList.add("cool");b.classList.remove("sent","failed");
+    setSt(b,"sending","Sending…");
+    let ok=false,why="";
+    try{
+      const res=await fetch("https://ntfy.sh/"+encodeURIComponent(cmdKey),{method:"POST",body:JSON.stringify({cmd:cmd,n:Date.now().toString(36)})});
+      ok=res.ok;if(!ok)why="HTTP "+res.status;
+    }catch(e){why="no connection"}
+    const now=Date.now();
+    s.busy=false;
+    recent.unshift({cmd:cmd,ts:now,ok:ok});saveRecent();renderRecent();
+    if(ok){b.classList.add("sent");setSt(b,"ok","Sent to +ChitChats at "+timeFmt(now))}
+    else{b.classList.add("failed");setSt(b,"err","Not sent ("+why+"). Try again")}
+    s.coolUntil=now+COOLDOWN;
+    setTimeout(()=>{b.classList.remove("cool");},COOLDOWN);
+  }
+
+  document.querySelectorAll(".cmd").forEach(b=>{
+    const cmd=b.dataset.cmd;state[cmd]={armed:false,busy:false,coolUntil:0,armTimer:null};
+    b.addEventListener("click",()=>{
+      const s=state[cmd];
+      if(s.busy||Date.now()<s.coolUntil)return;
+      if(b.dataset.confirm&&!s.armed){
+        document.querySelectorAll(".cmd.armed").forEach(o=>{if(o!==b)disarm(o)});
+        s.armed=true;b.classList.add("armed");b.classList.remove("sent","failed");
+        setSt(b,"confirm","Are you sure? Tap again to confirm");
+        s.armTimer=setTimeout(()=>disarm(b),ARM_MS);
+        return;
+      }
+      disarm(b);
+      send(b);
+    });
+  });
+}
+$("ship-app").hidden=!CMD_OK;
+$("ship-miss").hidden=CMD_OK||!OK; // when neither key exists the full setup screen covers everything
+if(CMD_OK)main();
 </script>
 </body>
 </html>
