@@ -111,8 +111,6 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(1200px 700px at
 .navlink{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;white-space:nowrap}
 .navlink:hover{border-color:var(--line2);color:var(--text)}
 @media(max-width:900px),(max-height:520px){
-  html{height:auto;min-height:100%;overflow:auto}
-  body{height:auto;min-height:100%;overflow:visible}
   #office{position:relative;inset:auto;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
   #top{position:sticky;top:0;left:auto;right:auto;order:0;margin:0;border-radius:0 0 16px 16px;border-top:0;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;gap:8px;min-height:0;z-index:20}
   #top .brand,#office .clock,#top .sp{display:none}
@@ -122,13 +120,9 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(1200px 700px at
   #top .chips{order:5;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   #top .chips::-webkit-scrollbar{display:none}
   .chip{font-size:12px;padding:4px 9px;flex:none}
-  #stage{position:static;order:1}
-  #floors{position:static;overflow:visible;scroll-snap-type:none}
-  .floor{height:auto;display:flex;flex-direction:column;margin-bottom:10px}
-  .fstage{position:relative;inset:auto;height:var(--stage-h,520px);flex:none}
   #needs{display:none!important}
   .nitem{max-width:none}
-  .froster{position:static;order:3;width:auto;margin:6px 12px 0;overflow:visible;padding:12px 10px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .froster{position:static;order:3;width:auto;margin:12px 12px 0;overflow:visible;padding:12px 10px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   #ticker{display:none}
   #card{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-height:45vh;z-index:30}
   .rc{grid-template-columns:48px 1fr auto}
@@ -182,6 +176,47 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(1200px 700px at
   .fchip{display:inline-flex}
   .fhead .fnum{width:30px;height:30px;font-size:16px}
 }
+/* ---- tower: phone uses the same snap-scrolling floor stack as desktop ---- */
+@media(max-width:900px),(max-height:520px){
+  html,body{height:100%;overflow:hidden}
+  #office{position:fixed;inset:0;display:flex;flex-direction:column;min-height:0;padding-bottom:0}
+  #top{position:relative;top:auto;flex:none}
+  #stage{position:relative;inset:auto;order:1;flex:1;min-height:0}
+  #floors{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+  .floor{position:relative;height:100%;display:block;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
+  .fstage{position:absolute;inset:0;height:auto}
+}
+/* ---- phone: roster as a bottom sheet so the floor scenes stack into one tower ---- */
+.sgrab{display:none}
+@media(max-width:900px),(max-height:520px){
+  .froster{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;margin:0;z-index:18;max-height:74vh;overflow:auto;overscroll-behavior:contain;
+    padding:6px 12px calc(18px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:rgba(11,13,19,.96);border:1px solid var(--line);border-bottom:0;
+    box-shadow:0 -12px 40px rgba(0,0,0,.5);transform:translateY(calc(100% - var(--peek,58px)));transition:transform .3s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .froster.sheet-open{transform:none}
+  .floor:not(.cur)>.froster{visibility:hidden;pointer-events:none}
+  .sgrab{display:flex;align-items:center;gap:10px;width:100%;height:44px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;position:relative;padding:8px 4px 0;-webkit-tap-highlight-color:transparent}
+  .sgrab i{position:absolute;left:50%;top:5px;width:40px;height:4px;border-radius:3px;background:rgba(255,255,255,.28);transform:translateX(-50%)}
+  .sgrab span{margin-top:6px}
+  .sgrab .sga{margin-left:auto;margin-top:6px;font-style:normal;color:var(--fa)}
+}
+/* ---- building cross-section in the elevator panel ---- */
+#elev{flex-direction:row;align-items:stretch;width:auto;gap:6px}
+#elev .ebs{display:flex;flex-direction:column;gap:6px;width:62px}
+#elev .xcol{position:relative;width:16px;flex:none;display:flex}
+#elev .xtrack{position:relative;flex:1;margin:2px 0;border-radius:5px;background:linear-gradient(90deg,#2a2f3c,#0c0e14 45%,#262b38);border:1px solid rgba(190,200,225,.35);box-shadow:inset 0 0 6px rgba(0,0,0,.7);overflow:hidden}
+#elev .xtrack::before,#elev .xtrack::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:rgba(210,220,240,.28)}
+#elev .xtrack::before{left:30%}#elev .xtrack::after{right:30%}
+#elev .xsegs{position:absolute;inset:2px 0;display:flex;flex-direction:column;pointer-events:none}
+#elev .xsegs i{flex:1;border-bottom:2px solid rgba(0,0,0,.75);box-shadow:inset 0 -3px 0 -1px var(--fa);opacity:.9}
+#elev .xsegs i:last-child{border-bottom:0;box-shadow:none}
+#elev .xcar{position:absolute;left:2px;right:2px;top:0;border-radius:3px;background:linear-gradient(#fff0cf,#e2b46e);border:1px solid #6b5334;box-shadow:0 0 8px rgba(255,214,140,.75)}
+@media(max-width:900px),(max-height:520px){
+  #elev{bottom:calc(70px + env(safe-area-inset-bottom,0px));width:auto;padding:5px 4px}
+  #elev .ebs{width:42px;gap:4px}
+  #elev .xcol{width:12px}
+  #elev:not(.open) .xcol{display:none}
+}
+@media(max-width:900px),(max-height:520px){body.sheet-open #elev{opacity:0;pointer-events:none;transition:opacity .2s}}
 /* ================= View tabs (Office / Shipping commands) ================= */
 .vtabs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);flex:none}
 .vtab{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:550;padding:7px 14px;min-height:34px;border-radius:999px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -975,33 +1010,49 @@ const PLANTS_BY={
 function plantsFor(f){const a=(PLANTS_BY[f.theme]||PLANTS_BY.lab).slice();for(let r=3;r<f.rows;r++)a.push([19.5,5+4.4*(r-1),.9]);return a}
 function drawStatic(){
   const f=CUR,th=THEMES[f.theme];ctx=bgx;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
-  floorLayer(th);rugLayer(f);wallLayer(th);windowLayer(f);signLayer(f);th.decor(f);th.feature(f);th.lounge(f);elevStatic(f);
+  floorLayer(th);rugLayer(f);wallLayer(th);windowLayer(f);signLayer(f);th.decor(f);th.feature(f);th.lounge(f);shaftBack(f);elevStatic(f);shaftRails(f);
   ctx=mainx;f.bgDirty=false;
 }
-/* ---------- elevator (same spot on every floor; a single car serves all floors) ---------- */
-const CAR={at:0,openSince:0,run:null};
-const ELEV_OPEN=450,ELEV_STEP=320,ELEV_IDLE=6000;
+/* ---------- elevator: ONE glass/steel shaft runs through every floor of the tower ----------
+   The shaft is fixed in the viewport, aligned with the elevator doors on the back wall (same spot on
+   every floor). The building scrolls past it; the car is pinned at the door height, so relative to the
+   shaft the car travels between floors exactly in step with the scroll. Doors open when a floor lands. */
+const CAR={fp:0,vel:0,moving:false,lastScrollT:-1e9,lastTop:null,open:0,openT:0,door:{}};
 let CARST={pos:0,open:{},dir:0,run:false,to:0};
+function scrollFP(){
+  const fl=$("floors"),h=fl.clientHeight||1;
+  return Math.max(0,Math.min(FLOORS.length-1,fl.scrollTop/h));
+}
 function carState(t){
-  const o={};let pos=CAR.at,dir=0,run=false,to=CAR.at;
-  if(CAR.run){
-    const r=CAR.run,dt=t-r.t0,n=Math.abs(r.to-r.from),d=r.to>r.from?1:-1;run=true;dir=d;to=r.to;
-    if(dt<r.closeD){o[r.from]=r.o0*(1-dt/r.closeD);pos=r.from}
-    else{const tr=dt-r.closeD,steps=n*ELEV_STEP;
-      if(tr<steps){pos=r.from+d*Math.min(n,Math.floor(tr/ELEV_STEP)+1)}
-      else{pos=r.to;const q=(tr-steps)/ELEV_OPEN;if(q>=1){CAR.at=r.to;CAR.run=null;CAR.openSince=t-ELEV_OPEN;run=false;dir=0;o[r.to]=1}else o[r.to]=q}}
-  }else{
-    const since=t-CAR.openSince;let q=Math.min(1,since/ELEV_OPEN);if(since>ELEV_IDLE)q=Math.max(0,1-(since-ELEV_IDLE)/420);o[CAR.at]=q;
-  }
-  CARST={pos,open:o,dir,run,to};return CARST;
+  const fl=$("floors"),top=fl.scrollTop,fp=scrollFP();
+  if(CAR.lastTop===null)CAR.lastTop=top;
+  const d=top-CAR.lastTop;
+  if(Math.abs(d)>.5){CAR.lastScrollT=t;if(Math.abs(d)<fl.clientHeight*.5)CAR.vel=CAR.vel*.6+d*.4;CAR.lastTop=top}
+  const near=Math.abs(fp-Math.round(fp))<.012;
+  CAR.moving=!(near&&t-CAR.lastScrollT>110);
+  CAR.fp=fp;
+  // door openness per floor: open only when landed on that floor
+  const dt=Math.min(64,t-(CAR.openT||t));CAR.openT=t;
+  const landed=Math.round(fp),o={};
+  FLOORS.forEach(f=>{
+    const want=(!CAR.moving&&f.idx===landed)?1:0,cur=CAR.door[f.idx]||0;
+    const k=1-Math.pow(1-(want?0.16:0.24),dt/16.7);
+    CAR.door[f.idx]=cur+(want-cur)*k;o[f.idx]=CAR.door[f.idx];
+  });
+  const dir=CAR.moving?(CAR.vel>0.5?1:CAR.vel<-0.5?-1:0):0;
+  CARST={pos:fp,open:o,dir,run:CAR.moving,to:landed};return CARST;
 }
-function carGo(i,t){
-  t=t==null?performance.now():t;
-  if(CAR.run){if(CAR.run.to===i)return;const s=carState(t),from=Math.round(s.pos);CAR.run={from,to:i,t0:t,closeD:0,o0:0};if(from===i){CAR.at=i;CAR.run=null;CAR.openSince=t}return}
-  if(CAR.at===i){const s=carState(t);if((s.open[i]||0)<1)CAR.openSince=t-ELEV_OPEN*(s.open[i]||0);return}
-  const s=carState(t),o0=s.open[CAR.at]||0;
-  CAR.run={from:CAR.at,to:i,t0:t,closeD:Math.max(1,420*o0),o0};
+function carGo(i){goFloor(i)}
+/* geometry of the shaft in a floor's canvas coordinates */
+function shaftGeom(f){
+  const px=(x,y,z=0)=>[f.OX+(x-y)*f.TW/2*f.S, f.OY+(x+y)*f.TH/2*f.S-z*f.S];
+  const x0=px(EX,0)[0],x1=px(EX+EW,0)[0];
+  return {x0,x1,w:x1-x0,cx:(x0+x1)/2};
 }
+/* position of the car (its centre) in this floor's canvas, and the door centre of floor j */
+function doorCentreY(f){const py=(x,y,z=0)=>f.OY+(x+y)*f.TH/2*f.S-z*f.S;const cx=EX+EW/2;return (py(cx,0,WH-37)+py(cx,0,0))/2}
+function floorShift(f){ // how far this floor's section is scrolled above the viewport top of #floors
+  const fl=$("floors");return f.sec.getBoundingClientRect().top-fl.getBoundingClientRect().top}
 function elevStatic(f){
   planeBack(EX,WH);const U=EW*32,acc=f.accent;
   let gl=ctx.createRadialGradient(U/2,70,6,U/2,70,70);gl.addColorStop(0,hexA(acc,.12));gl.addColorStop(1,hexA(acc,0));ctx.fillStyle=gl;ctx.fillRect(-30,0,U+60,WH);
@@ -1046,6 +1097,130 @@ function elevDyn(t,f){
   if(open>.02){ // light spilling onto the floor
     const q=poly,a=P(EX+.2,0,0),b=P(EX+EW-.2,0,0),c=P(EX+EW-.1,2.2,0),d=P(EX+.1,2.2,0);const lg=ctx.createLinearGradient(a[0],a[1],d[0],d[1]);lg.addColorStop(0,`rgba(255,226,170,${.3*open})`);lg.addColorStop(1,"rgba(255,226,170,0)");q([a,b,c,d],lg);
   }
+}
+
+/* ---------- shaft + car (dynamic: depends on scroll position and neighbours) ---------- */
+const SLAB=22; // thickness of the floor slab band drawn at the boundary between floors
+function shaftGeomC(f){ // canvas coords
+  const x0=f.OX+EX*f.TW/2*f.S, x1=f.OX+(EX+EW)*f.TW/2*f.S;
+  return {x0,x1,w:x1-x0,cx:(x0+x1)/2};
+}
+function yTopWall(f,x){return f.OY+x*f.TH/2*f.S-WH*f.S}       // top edge of back wall at world x (y=0)
+function yBaseWall(f,x){return f.OY+x*f.TH/2*f.S}             // base of back wall
+function edgeCrossY(f,xa){ // screen y where the vertical line at screen x=xa leaves the floor across its right edge (x=FX)
+  const d=(xa-f.OX)/(f.TW/2*f.S);            // = x - y, with x=FX
+  const yy=f.FX-d;
+  return {y:f.OY+(f.FX+yy)*f.TH/2*f.S,yy};
+}
+function lowerIs(f){const n=FLOORS[f.idx+1];return n&&n.sec?n:null}
+function upperIs(f){const n=FLOORS[f.idx-1];return n&&n.sec?n:null}
+/* building cross-section pieces inside one floor's canvas */
+function shaftBack(f){ // drawn in static layer before the elevator frame: dark shaft interior behind/above/below the doors
+  const g=shaftGeomC(f),H=f.H;
+  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
+  const grd=ctx.createLinearGradient(g.x0,0,g.x1,0);grd.addColorStop(0,"#07080c");grd.addColorStop(.5,"#10131b");grd.addColorStop(1,"#06070a");
+  ctx.fillStyle=grd;ctx.fillRect(g.x0,0,g.w,H);
+  ctx.restore();
+}
+function shaftRails(f,t){ // steel rails + glass + cables, full canvas height, with slab bands at the section boundaries
+  const g=shaftGeomC(f),H=f.H,W_=f.W,k=Math.max(.6,f.S);
+  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
+  // glass tint over the shaft interior (only outside the doorway, so the doors stay crisp)
+  const topL=yTopWall(f,EX),botR=yBaseWall(f,EX+EW);
+  ctx.save();ctx.beginPath();ctx.rect(g.x0,0,g.w,H);ctx.clip();
+  ctx.beginPath();ctx.rect(g.x0-2,-2,g.w+4,H+4);ctx.rect(g.x0,topL,g.w,botR-topL);ctx.clip("evenodd");
+  let gl=ctx.createLinearGradient(g.x0,0,g.x1,0);gl.addColorStop(0,"rgba(150,190,255,.10)");gl.addColorStop(.18,"rgba(210,230,255,.16)");gl.addColorStop(.5,"rgba(150,190,255,.05)");gl.addColorStop(1,"rgba(120,160,230,.12)");
+  ctx.fillStyle=gl;ctx.fillRect(g.x0,0,g.w,H);
+  // cables (two), slowly drifting dashes show motion when the car travels
+  const off=CAR.moving?(t/1000*CAR.vel*1.2)%24:0;
+  ctx.setLineDash([10*k+4,12*k+4]);ctx.lineDashOffset=-off;
+  ctx.strokeStyle="rgba(200,210,230,.38)";ctx.lineWidth=Math.max(1,1.2*k);
+  [g.cx-g.w*.16,g.cx+g.w*.16].forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()});
+  ctx.setLineDash([]);
+  // guide rails
+  ctx.strokeStyle="rgba(170,182,205,.55)";ctx.lineWidth=Math.max(1.2,2*k);
+  [g.x0+g.w*.07,g.x1-g.w*.07].forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()});
+  ctx.restore();
+  // steel frame posts on both sides of the shaft
+  const pw=Math.max(3,g.w*.075);
+  [[g.x0-pw,0],[g.x1,1]].forEach(([x,s])=>{
+    const pg=ctx.createLinearGradient(x,0,x+pw,0);
+    if(s){pg.addColorStop(0,"#8d96aa");pg.addColorStop(.45,"#c3cada");pg.addColorStop(1,"#4b5263")}else{pg.addColorStop(0,"#4b5263");pg.addColorStop(.55,"#c3cada");pg.addColorStop(1,"#8d96aa")}
+    ctx.fillStyle=pg;ctx.fillRect(x,0,pw,H);
+    ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(s?x+pw-.8:x,0,.8,H);
+  });
+  // ---- floor slabs: boundary with the floor above (top edge) and below (bottom edge) ----
+  const slab=(y,upper,lower,isTop)=>{
+    const h=SLAB*Math.max(.75,Math.min(1.2,k));
+    const y0=isTop?y:y-h;
+    // slab body across the stage, fading toward the left so it reads as a cut through the building
+    const sg=ctx.createLinearGradient(0,y0,0,y0+h);
+    sg.addColorStop(0,"#2a2e3a");sg.addColorStop(.18,"#1d2029");sg.addColorStop(.82,"#15171e");sg.addColorStop(1,"#262a35");
+    const fade=ctx.createLinearGradient(0,0,W_,0);fade.addColorStop(0,"rgba(21,23,30,0)");fade.addColorStop(.3,"rgba(24,27,35,.75)");fade.addColorStop(.7,"rgba(26,29,38,1)");fade.addColorStop(1,"rgba(29,32,42,1)");
+    ctx.fillStyle=fade;ctx.fillRect(0,y0,W_,h);
+    ctx.fillStyle="rgba(255,255,255,.035)";ctx.fillRect(0,y0+h*.45,W_,1);
+    ctx.fillStyle="rgba(255,255,255,.16)";ctx.fillRect(0,y0,W_,1);
+    ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(0,y0+h-1.2,W_,1.2);
+    // accent stripe of each floor on its side of the slab
+    if(isTop&&upper){ctx.fillStyle=hexA(upper.accent,.75);ctx.fillRect(0,y0-2.2,W_,2.2)}
+    if(!isTop&&lower){ctx.fillStyle=hexA(lower.accent,.75);ctx.fillRect(0,y0+h,W_,2.2)}
+    ctx.fillStyle=hexA(f.accent,.75);if(isTop)ctx.fillRect(0,y0+h,W_,2.2);else ctx.fillRect(0,y0-2.2,W_,2.2);
+    // shaft passes through the slab: dark opening + steel collar
+    ctx.fillStyle="#05060a";ctx.fillRect(g.x0,y0,g.w,h);
+    ctx.fillStyle="#6b7386";ctx.fillRect(g.x0-pw,y0,pw,h);ctx.fillRect(g.x1,y0,pw,h);
+  };
+  const up=upperIs(f),lo=lowerIs(f);
+  if(up)slab(0,up,null,true);
+  if(lo)slab(H,null,lo,false);
+  ctx.restore();
+}
+/* ---------- the single car ---------- */
+function carGeom(f){ // returns car box in this floor's canvas coords (the car is pinned to the viewport, doors scroll past)
+  const g=shaftGeomC(f);
+  const dcSelf=doorCentreY(f);
+  // viewport-relative door centre of the floor under the car: interpolate between neighbouring floors' door centres
+  const fp=CAR.fp,i0=Math.floor(fp),i1=Math.min(FLOORS.length-1,i0+1),fr=fp-i0;
+  const d0=FLOORS[i0]&&FLOORS[i0].W?doorCentreY(FLOORS[i0]):dcSelf,d1=FLOORS[i1]&&FLOORS[i1].W?doorCentreY(FLOORS[i1]):d0;
+  const dcView=d0+(d1-d0)*fr;
+  const shift=floorShift(f);           // canvas top relative to #floors viewport top (negative when scrolled past)
+  const py=(x,y,z=0)=>f.OY+(x+y)*f.TH/2*f.S-z*f.S;
+  const doorH=py(EX+EW/2,0,0)-py(EX+EW/2,0,WH-37);
+  const ch=doorH*1.0;
+  return {g,cy:dcView-shift,ch,doorH};
+}
+function carLayer(f,t){
+  const c=carGeom(f),g=c.g,k=Math.max(.6,f.S);
+  const top=c.cy-c.ch/2,bot=c.cy+c.ch/2;
+  if(bot<-40||top>f.H+40)return;
+  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
+  const inset=g.w*.11,x0=g.x0+inset,x1=g.x1-inset,w=x1-x0;
+  // cables from the car roof up to the top of the shaft
+  ctx.strokeStyle="rgba(220,226,240,.55)";ctx.lineWidth=Math.max(1,1.1*k);
+  [g.cx-w*.12,g.cx+w*.12].forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,top);ctx.stroke()});
+  // car body: lit cabin seen through glass, steel roof and floor
+  const bg=ctx.createLinearGradient(0,top,0,bot);bg.addColorStop(0,"#fff1d2");bg.addColorStop(.55,"#f3d29a");bg.addColorStop(1,"#b98d52");
+  ctx.fillStyle=bg;ctx.fillRect(x0,top,w,bot-top);
+  ctx.fillStyle="rgba(90,60,30,.22)";ctx.fillRect(x0,top,w*.06,bot-top);ctx.fillRect(x1-w*.06,top,w*.06,bot-top);
+  // ceiling light
+  ctx.fillStyle="rgba(255,250,230,.95)";ctx.fillRect(g.cx-w*.2,top+c.ch*.06,w*.4,Math.max(1.5,c.ch*.035));
+  // handrail
+  ctx.fillStyle="rgba(120,90,50,.55)";ctx.fillRect(x0+w*.08,top+c.ch*.55,w*.84,Math.max(1,1.6*k));
+  // roof cap and floor sill (steel)
+  const cap=Math.max(3,c.ch*.07);
+  let sg=ctx.createLinearGradient(x0,0,x1,0);sg.addColorStop(0,"#6d7588");sg.addColorStop(.5,"#c9d0de");sg.addColorStop(1,"#5b6274");
+  ctx.fillStyle=sg;ctx.fillRect(x0-inset*.5,top-cap,w+inset,cap);ctx.fillRect(x0-inset*.5,bot,w+inset,cap*.8);
+  // car frame outline
+  ctx.strokeStyle="rgba(20,22,30,.8)";ctx.lineWidth=1;ctx.strokeRect(x0,top,w,bot-top);
+  // floor indicator on the car's transom
+  const fi=Math.max(0,Math.min(FLOORS.length-1,Math.round(CAR.fp))),num=fnum(FLOORS[fi]);
+  const fs=Math.max(9,Math.min(16,c.ch*.26));
+  if(w>fs*1.1){ctx.font=`800 ${fs}px ${SANS}`;ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillStyle="rgba(60,40,15,.85)";ctx.fillText(String(num),g.cx,top+c.ch*.3);
+    if(CAR.moving&&CARST.dir){const ay=top+c.ch*.3+fs*.95,a=fs*.32;ctx.fillStyle=Math.floor(t/220)%2?"rgba(60,40,15,.9)":"rgba(60,40,15,.35)";ctx.beginPath();
+      if(CARST.dir>0){ctx.moveTo(g.cx-a,ay-a*.6);ctx.lineTo(g.cx+a,ay-a*.6);ctx.lineTo(g.cx,ay+a*.7)}else{ctx.moveTo(g.cx-a,ay+a*.6);ctx.lineTo(g.cx+a,ay+a*.6);ctx.lineTo(g.cx,ay-a*.7)}
+      ctx.fill()}
+    ctx.textAlign="start";ctx.textBaseline="alphabetic"}
+  ctx.restore();
 }
 
 /* ---------- dynamic layer ---------- */
@@ -1295,6 +1470,13 @@ function labels(t){
   for(let i=0;i<rects.length;i++){const r=rects[i];r.x=Math.max(4,Math.min(W-4-r.w,r.x));
     for(let g=0;g<8;g++){let hit=false;for(let j=0;j<i;j++){const o=rects[j];if(r.x<o.x+o.w+4&&r.x+r.w>o.x-4&&r.y<o.y+o.h+3&&r.y+r.h>o.y-3){r.y=o.y+o.h+4;hit=true}}if(!hit)break}
     r.y=Math.min(r.y,H-r.h-4)}
+  // keep labels out of the elevator shaft (fixed on the right of every floor)
+  if(CUR&&CUR.sec){const g=shaftGeomC(CUR),pw=Math.max(3,g.w*.075),sx0=g.x0-pw-3,sx1=g.x1+pw+3;
+    rects.forEach(r=>{if(r.x<sx1&&r.x+r.w>sx0){const left=sx0-r.w;if(left>=4)r.x=left}});
+    // re-resolve vertical overlaps after the horizontal shift
+    for(let i=0;i<rects.length;i++){const r=rects[i];
+      for(let g2=0;g2<8;g2++){let hit=false;for(let j=0;j<i;j++){const o=rects[j];if(r.x<o.x+o.w+4&&r.x+r.w>o.x-4&&r.y<o.y+o.h+3&&r.y+r.h>o.y-3){r.y=o.y+o.h+4;hit=true}}if(!hit)break}
+      r.y=Math.min(r.y,H-r.h-4)}}
   rects.forEach(r=>{
     const n=r.n,act=hover===n||selected===n,col=BY[n].color,sc=SCOL[state[n].status];
     LRECT[n]={x0:r.x,x1:r.x+r.w,y0:r.y,y1:r.y+r.h};
@@ -1317,7 +1499,7 @@ function drawFloor(f,t){
   if(f.sigA!==f.sig){f.cv.width=f.bgc.width=Math.round(W*DPR);f.cv.height=f.bgc.height=Math.round(H*DPR);f.sigA=f.sig;f.bgDirty=true}
   if(f.bgDirty)drawStatic();
   ctx=mainx;reset();ctx.clearRect(0,0,W,H);ctx.drawImage(bgc,0,0,W,H);
-  elevDyn(t,f);clockAndBoard(t);motes(t);
+  carLayer(f,t);elevDyn(t,f);clockAndBoard(t);motes(t);
   const items=[];
   FN.forEach(n=>{const [x,y,w]=DESKS[n];items.push({k:x+(w||2)/2+y+.5,f:()=>deskUnit(n,t)})});
   if(FN.some(n=>BY[n].lead))items.push({k:9.4,f:()=>glass(t)});
@@ -1331,7 +1513,7 @@ function frame(t){
   requestAnimationFrame(frame);
   if(document.hidden||document.body.classList.contains("v-ship"))return;
   if(t-lastDraw<(PHONE?32:15))return;lastDraw=t;
-  carState(t);
+  carState(t);updateXcar();
   for(const f of FLOORS){
     if(!f.sec||!f.W)continue;
     const rc=f.stageEl.getBoundingClientRect();if(rc.bottom<-60||rc.top>innerHeight+60)continue;
@@ -1357,6 +1539,7 @@ function avSVG(b){const c=b.color,l=shade(c,1.4),d=shade(c,.6);let g="";
  return `<svg viewBox="0 0 40 40" aria-hidden="true">${g}</svg>`}
 
 const openSet=new Set();
+function markCur(){FLOORS.forEach(f=>{if(f.sec)f.sec.classList.toggle('cur',f.idx===curFloor)})}
 function cardHTML(b){
   const n=b.name,s=state[n],open=openSet.has(n);
   const hist=open?feed.filter(f=>f.bot===n).slice(0,4).map(f=>`<div><time>${esc(tfmt(f.ts))}</time><span>${esc(LABEL[f.status])}${f.text?" · "+esc(f.text):""}</span></div>`).join(""):"";
@@ -1367,7 +1550,7 @@ function cardHTML(b){
   <div class="meta"><span>Updated <em>${ago(s.ts)}</em></span><span>${esc(tfmt(s.ts))}</span></div>${hist?`<div class="hist">${hist}</div>`:""}</div>`;
 }
 
-let curFloor=0;
+let curFloor=0,sheetOpen=false;
 function buildFloorDom(f){
   if(f.sec)return;
   const sec=document.createElement("section");sec.className="floor";sec.dataset.f=f.name;sec.style.setProperty("--fa",f.accent);
@@ -1407,7 +1590,7 @@ function renderPanels(){
     if(!f.ros)return;
     const fneed=f.bots.filter(n=>["waiting","blocked"].includes(state[n].status)).sort(needSort);
     const act=feed.filter(x=>BY[x.bot]&&BY[x.bot].floor===f.name).slice(0,6).map(x=>`<div class="ai ${x.status}" style="--c:${SCOL[x.status]}"><time>${esc(tfmt(x.ts))}</time><i></i><div><b>${esc(x.bot)}</b> · ${esc(LABEL[x.status])}${x.text?" · "+esc(x.text):""}</div></div>`).join("");
-    f.ros.innerHTML=floorHead(f)
+    f.ros.innerHTML=(PHONE?`<button type="button" class="sgrab" data-sheet aria-label="Show or hide this floor's bots"><i></i><span>${f.bots.length} bot${f.bots.length===1?"":"s"} on this floor</span><em class="sga">${sheetOpen?"▼":"▲"}</em></button>`:"")+floorHead(f)
       +(fneed.length?`<div class="fneeds"><span class="lbl">Needs you · ${fneed.length}</span>${fneed.map(n=>nitemHTML(n,false)).join("")}</div>`:"")
       +(f.bots.length?f.bots.map(n=>cardHTML(BY[n])).join(""):`<div class="fempty">No bots on this floor yet. Any bot that posts a status with <code>"section":"${esc(f.name)}"</code> lands here.</div>`)
       +(act?`<h4 class="acth">Recent activity</h4><div class="act">${act}</div>`:"");
@@ -1417,13 +1600,29 @@ function renderPanels(){
   const items=feed.slice(0,14).map(f=>`<span class="ev ${f.status} ${f.fresh?"fresh":""}"><time>${esc(tfmt(f.ts))}</time><i></i><b>${esc(f.bot)}</b>${esc(LABEL[f.status])}${f.text?" · "+esc(f.text):""}</span>`).join("");
   $("tkin").innerHTML=items+items;$("tkin").style.setProperty("--dur",Math.max(40,feed.slice(0,14).length*7)+"s");
   setTimeout(()=>feed.forEach(f=>f.fresh=false),8000);
-  renderElev();showCard();
+  markCur();renderElev();showCard();
 }
 function renderElev(){
   const up=curFloor>0,dn=curFloor<FLOORS.length-1;
-  $("elev").innerHTML=`<button type="button" class="ea" data-go="${curFloor-1}" aria-label="Go up one floor"${up?"":" disabled"}>▲</button>`
+  const sig=FLOORS.map(f=>f.name).join("|");
+  if($("elev").dataset.sig!==sig){$("elev").dataset.sig=sig;
+  $("elev").innerHTML=`<div class="xcol" aria-hidden="true"><div class="xtrack"><i class="xcar"></i></div><div class="xsegs"></div></div><div class="ebs">`+`<button type="button" class="ea" data-go="${curFloor-1}" aria-label="Go up one floor"${up?"":" disabled"}>▲</button>`
    +FLOORS.map(f=>{const c=fcounts(f);return `<button type="button" class="eb${f.idx===curFloor?" cur":""}" data-go="${f.idx}" title="${esc(f.name)} · floor ${fnum(f)}" style="--fa:${f.accent}"><b>${fnum(f)}</b><span>${esc(f.name)}</span><em>${c.blocked?`<i class="x">${c.blocked}</i>`:""}${c.waiting?`<i class="w">${c.waiting}</i>`:""}${c.working?`<i class="k">${c.working}</i>`:""}</em></button>`}).join("")
-   +`<button type="button" class="ea" data-go="${curFloor+1}" aria-label="Go down one floor"${dn?"":" disabled"}>▼</button>`;
+   +`<button type="button" class="ea" data-go="${curFloor+1}" aria-label="Go down one floor"${dn?"":" disabled"}>▼</button>`+`</div>`;
+  $("elev").querySelector(".xsegs").innerHTML=FLOORS.map(f=>`<i style="--fa:${f.accent}"></i>`).join("");
+  }
+  $("elev").querySelectorAll(".eb").forEach(b=>b.classList.toggle("cur",+b.dataset.go===curFloor));
+  $("elev").querySelector(".ea[aria-label='Go up one floor']").disabled=!up;
+  $("elev").querySelector(".ea[aria-label='Go down one floor']").disabled=!dn;
+  $("elev").querySelector(".ea[aria-label='Go up one floor']").dataset.go=curFloor-1;
+  $("elev").querySelector(".ea[aria-label='Go down one floor']").dataset.go=curFloor+1;
+}
+function updateXcar(){
+  const c=$("elev").querySelector(".xcar"),tr=$("elev").querySelector(".xtrack");if(!c||!tr)return;
+  const n=FLOORS.length,fp=Math.max(0,Math.min(n-1,CAR.fp));
+  const seg=tr.clientHeight/Math.max(1,n);
+  c.style.height=Math.max(6,seg*.42)+"px";
+  c.style.transform=`translateY(${(fp+.5)*seg-Math.max(6,seg*.42)/2}px)`;
 }
 function showCard(){
   const c=$("card");if(!selected){c.style.display="none";return}
@@ -1435,29 +1634,29 @@ function showCard(){
 function deselect(){if(selected)openSet.delete(selected);selected=null;renderPanels()}
 /* floors: scroll / buttons / keys */
 function floorFromScroll(){
-  if(!PHONE){const fl=$("floors"),h=fl.clientHeight||1;return Math.max(0,Math.min(FLOORS.length-1,Math.round(fl.scrollTop/h)))}
-  const probe=($("top").offsetHeight||80)+innerHeight*.25;let idx=0;FLOORS.forEach(f=>{if(f.sec&&f.sec.getBoundingClientRect().top<=probe)idx=f.idx});return idx;
+  const fl=$("floors"),h=fl.clientHeight||1;return Math.max(0,Math.min(FLOORS.length-1,Math.round(fl.scrollTop/h)))
 }
 let scrollQ=0,carTimer=0;
 function onScrollFloors(){
   if(scrollQ||view!=="office")return;
-  scrollQ=requestAnimationFrame(()=>{scrollQ=0;const i=floorFromScroll();if(i!==curFloor){curFloor=i;renderElev();clearTimeout(carTimer);carTimer=setTimeout(()=>carGo(curFloor),140)}});
+  scrollQ=requestAnimationFrame(()=>{scrollQ=0;const i=floorFromScroll();if(i!==curFloor){curFloor=i;markCur();renderElev()}});
 }
 function goFloor(i){
   i=Math.max(0,Math.min(FLOORS.length-1,i));const f=FLOORS[i];if(!f||!f.sec)return;
-  if(PHONE){const y=f.sec.getBoundingClientRect().top+scrollY-($("top").offsetHeight||80)-6;scrollTo({top:Math.max(0,y),behavior:"smooth"})}
-  else{const fl=$("floors");fl.scrollTo({top:i*fl.clientHeight,behavior:"smooth"})}
+  const fl=$("floors");fl.scrollTo({top:i*fl.clientHeight,behavior:"smooth"});
 }
 function scrollToCard(n){
   const f=floorOf(n);if(!f||!f.ros)return;
   const el=[...f.ros.querySelectorAll(".rc")].find(x=>x.dataset.bot===n);
-  if(PHONE){if(!el)return;const y=el.getBoundingClientRect().top+scrollY-($("top").offsetHeight+10);scrollTo({top:Math.max(0,y),behavior:"smooth"});return}
-  if(f.idx!==curFloor)goFloor(f.idx);
+  if(PHONE){if(f.idx!==Math.round(scrollFP()))goFloor(f.idx);sheetOpen=true;FLOORS.forEach(x=>x.ros&&x.ros.classList.toggle("sheet-open",true));document.body.classList.add("sheet-open");renderPanels()}
+  else if(f.idx!==curFloor)goFloor(f.idx);
   if(el)f.ros.scrollTo({top:Math.max(0,el.offsetTop-70),behavior:"smooth"});
 }
 function pick(f,x,y){let best=null,bd=1e9;f.bots.forEach(n=>{
   [HIT[n],LRECT[n]].forEach(h=>{if(!h)return;const p=8;if(x>=h.x0-p&&x<=h.x1+p&&y>=h.y0-p&&y<=h.y1+p){const d=Math.hypot(x-(h.x0+h.x1)/2,y-(h.y0+h.y1)/2);if(d<bd){bd=d;best=n}}})});return best}
 document.addEventListener("click",e=>{
+  const sg=e.target.closest("[data-sheet]");
+  if(sg){sheetOpen=!sheetOpen;FLOORS.forEach(f=>f.ros&&f.ros.classList.toggle("sheet-open",sheetOpen));document.body.classList.toggle("sheet-open",sheetOpen);renderPanels();return}
   const g=e.target.closest("[data-go]");
   if(g){const el=$("elev");
     if(PHONE&&!el.classList.contains("open")){e.stopPropagation();el.classList.add("open");return}
