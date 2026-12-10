@@ -198,6 +198,12 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(1200px 700px at
   .sgrab i{position:absolute;left:50%;top:5px;width:40px;height:4px;border-radius:3px;background:rgba(255,255,255,.28);transform:translateX(-50%)}
   .sgrab span{margin-top:6px}
   .sgrab .sga{margin-left:auto;margin-top:6px;font-style:normal;color:var(--fa)}
+  .sgrab .slatest{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;margin-top:6px;margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden}
+  .sgrab .slatest i{position:static;width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 8px var(--c)}
+  .sgrab .slatest b{color:#f1f1ee;font-weight:650;overflow:hidden;text-overflow:ellipsis}
+  .sgrab .slatest .sls{color:var(--c);font-weight:650;flex:none}
+  .sgrab .slatest .slt{flex:none;color:var(--faint)}
+  .sgrab .sga{margin-left:8px}
 }
 /* ---- building cross-section in the elevator panel ---- */
 #elev{flex-direction:row;align-items:stretch;width:auto;gap:6px}
@@ -629,9 +635,9 @@ feed.forEach(f=>{const c=AKA[norm(f.bot)];if(c)f.bot=c});
 delete state["Email"];
 feed.sort((a,b)=>b.ts-a.ts);
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify({state,feed:feed.slice(0,150),seen:[...seen].slice(-400)}))}catch(e){}};
-const TZ="America/Cambridge_Bay";
+const TZ="America/Edmonton"; // Alberta stays on UTC-6 (CST) since Nov 2026; Cambridge_Bay falls back to MST and showed times 1h early
 const fmt=(ts,o)=>new Intl.DateTimeFormat("en-US",Object.assign({timeZone:TZ},o)).format(new Date(ts*1000));
-const tzName=()=>new Intl.DateTimeFormat("en-US",{timeZone:TZ,timeZoneName:"short"}).formatToParts(new Date()).find(p=>p.type==="timeZoneName").value;
+const tzName=()=>{const v=new Intl.DateTimeFormat("en-US",{timeZone:TZ,timeZoneName:"short"}).formatToParts(new Date()).find(p=>p.type==="timeZoneName").value;return TZ==="America/Edmonton"&&/^M[DS]T$/.test(v)?"MT":v};
 const tfmt=ts=>{if(!ts)return "—";const today=fmt(Date.now()/1000,{month:"short",day:"numeric"}),d=fmt(ts,{month:"short",day:"numeric"});return (d===today?"":d+", ")+fmt(ts,{hour:"numeric",minute:"2-digit"})+" "+tzName()};
 const ago=ts=>{if(!ts)return "never";const s=Math.max(0,Date.now()/1000-ts);if(s<45)return "just now";if(s<3600)return Math.round(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";return Math.floor(s/86400)+"d ago"};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1598,6 +1604,11 @@ function floorHead(f){
 }
 const needSort=(a,b)=>(state[a].status==="blocked"?-1:1)-(state[b].status==="blocked"?-1:1)||state[b].ts-state[a].ts;
 const nitemHTML=(n,showFloor)=>{const s=state[n];return `<div class="nitem ${s.status}" data-bot="${esc(n)}"><i></i><div class="tx"><b>${esc(n)}${showFloor?` <em>${esc(BY[n].floor)}</em>`:""}</b><span class="j">${esc(s.job||s.note)}</span></div></div>`};
+// phone: the collapsed bottom sheet only peeks its handle, so the handle shows the newest status from any floor
+function peekLatestHTML(){
+  const x=feed.find(e=>BY[e.bot]);if(!x)return "";
+  return `<span class="slatest ${x.status}" style="--c:${SCOL[x.status]}"><i></i><b>${esc(shortName(x.bot))}</b><span class="sls">${esc(LABEL[x.status])}</span><span class="slt">${esc(ago(x.ts))}</span></span>`;
+}
 function renderPanels(){
   const cnt={};STATUSES.forEach(s=>cnt[s]=0);NAMES.forEach(n=>cnt[state[n].status]++);
   $("chips").innerHTML=[["working","working"],["waiting","waiting on you"],["blocked","blocked"],["done","done"],["idle","idle"]].map(([k,l])=>`<span class="chip ${k}"><i></i><b>${cnt[k]}</b> ${l}</span>`).join("");
@@ -1611,7 +1622,7 @@ function renderPanels(){
     if(!f.ros)return;
     const fneed=f.bots.filter(n=>["waiting","blocked"].includes(state[n].status)).sort(needSort);
     const act=feed.filter(x=>BY[x.bot]&&BY[x.bot].floor===f.name).slice(0,6).map(x=>`<div class="ai ${x.status}" style="--c:${SCOL[x.status]}"><time>${esc(tfmt(x.ts))}</time><i></i><div><b>${esc(x.bot)}</b> · ${esc(LABEL[x.status])}${x.text?" · "+esc(x.text):""}</div></div>`).join("");
-    f.ros.innerHTML=(PHONE?`<button type="button" class="sgrab" data-sheet aria-label="Show or hide this floor's bots"><i></i><span>${f.bots.length} bot${f.bots.length===1?"":"s"} on this floor</span><em class="sga">${sheetOpen?"▼":"▲"}</em></button>`:"")+floorHead(f)
+    f.ros.innerHTML=(PHONE?`<button type="button" class="sgrab" data-sheet aria-label="Show or hide this floor's bots"><i></i><span>${f.bots.length} bot${f.bots.length===1?"":"s"} on this floor</span>${peekLatestHTML()}<em class="sga">${sheetOpen?"▼":"▲"}</em></button>`:"")+floorHead(f)
       +(fneed.length?`<div class="fneeds"><span class="lbl">Needs you · ${fneed.length}</span>${fneed.map(n=>nitemHTML(n,false)).join("")}</div>`:"")
       +(f.bots.length?f.bots.map(n=>cardHTML(BY[n])).join(""):`<div class="fempty">No bots on this floor yet. Any bot that posts a status with <code>"section":"${esc(f.name)}"</code> lands here.</div>`)
       +(act?`<h4 class="acth">Recent activity</h4><div class="act">${act}</div>`:"");
