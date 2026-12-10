@@ -179,8 +179,13 @@ body:not(.v-ship) #ship{display:none!important}
 #ship .cmd{grid-column:span 2}
 #ship .cmdwrap{grid-column:span 2;position:relative;display:flex}
 #ship .cmdwrap .cmd{flex:1;min-width:0}
-#ship .sdcancel{position:absolute;right:22px;top:48px;background:none;border:0;padding:2px 0;font:inherit;font-size:12px;color:var(--faint);text-decoration:underline;cursor:pointer}
-#ship .sdcancel:hover{color:var(--text)}
+#ship .cmdwrap{flex-direction:column;gap:10px}
+#ship .cmdwrap .cmd{flex:1 1 auto}
+#ship .sdcancel{display:block;width:100%;padding:13px 16px;border-radius:12px;border:1px solid rgba(255,107,107,.55);background:rgba(255,107,107,.10);
+  color:#ff8a8a;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#ship .sdcancel:hover{background:rgba(255,107,107,.18);border-color:rgba(255,107,107,.8)}
+#ship .sdcancel.armed{background:rgba(255,107,107,.28);border-color:#ff6b6b;color:#fff}
+#ship .sdcancel[hidden]{display:none}
 #ship .cmd.waiting{border-color:rgba(232,184,109,.55);background:rgba(30,24,14,.78)}
 #ship .cmd.waiting .t::after{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border-radius:50%;background:var(--wait);vertical-align:middle;animation:sdpulse 1.4s ease-in-out infinite}
 @keyframes sdpulse{50%{opacity:.25}}
@@ -296,7 +301,7 @@ body:not(.v-ship) #ship{display:none!important}
         <span class="d">Opens Scan Station, then buys one Purolator SmartDrop label (18×18×18 in) for everything scanned</span>
         <span class="st" aria-live="polite"></span>
       </button>
-      <button type="button" class="sdcancel" id="sd-cancel" hidden>Cancel / reset</button>
+      <button type="button" class="sdcancel" id="sd-cancel" hidden>Cancel batch scan</button>
       </div>
       <button type="button" class="cmd" data-cmd="reprint">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
@@ -1060,6 +1065,7 @@ function main(){
   const TITLE={};
   document.querySelectorAll(".cmd").forEach(b=>TITLE[b.dataset.cmd]=b.querySelector(".t").textContent);
   TITLE.smartdrop_done="SmartDrop: done scanning";
+  TITLE.smartdrop_cancel="SmartDrop: cancel batch scan";
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const timeFmt=ms=>new Date(ms).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
   const dayFmt=ms=>new Date(ms).toLocaleDateString([], {month:"short",day:"numeric"});
@@ -1129,6 +1135,7 @@ function main(){
       sdD.textContent=(typeof sdWait.n==="number"?sdWait.n+(sdWait.n===1?" scan":" scans")+" so far. ":"")+"Scan Station is open on the PC. Tap Done scanning when finished.";
     }else{
       sdb.classList.remove("waiting");sdTag.hidden=true;sdCancel.hidden=true;
+      if(sdCancelArmed)sdCancelDisarm();
       sdT.textContent=SD_T0;sdD.textContent=SD_D0;
     }
     if(st&&st.armed&&!sdWait)disarm(sdb);
@@ -1152,12 +1159,31 @@ function main(){
     const ok=await send(sdb,"smartdrop_done","SmartDrop sent");
     if(ok)sdSet(null);
   }
-  sdCancel.addEventListener("click",e=>{
+  let sdCancelArmed=false,sdCancelTimer=null;
+  function sdCancelDisarm(){sdCancelArmed=false;sdCancel.classList.remove("armed");sdCancel.textContent="Cancel batch scan";if(sdCancelTimer){clearTimeout(sdCancelTimer);sdCancelTimer=null}}
+  sdCancel.addEventListener("click",async e=>{
     e.stopPropagation();
-    if(!sdWait)return;
-    sdSet(null);disarm(sdb);sdb.classList.remove("sent","failed");
-    setSt(sdb,"","Waiting cancelled. Nothing sent to +ChitChats");
-    try{fetch("https://ntfy.sh/"+encodeURIComponent(cmdKey),{method:"POST",body:JSON.stringify({sd:"reset",n:Date.now().toString(36)})})}catch(err){}
+    if(!sdWait||sdCancel.disabled)return;
+    if(!sdCancelArmed){
+      sdCancelArmed=true;sdCancel.classList.add("armed");sdCancel.textContent="Tap again to cancel";
+      sdCancelTimer=setTimeout(sdCancelDisarm,ARM_MS);
+      return;
+    }
+    sdCancelDisarm();sdCancel.disabled=true;
+    let ok=false,why="";
+    try{
+      const res=await fetch("https://ntfy.sh/"+encodeURIComponent(cmdKey),{method:"POST",body:JSON.stringify({cmd:"smartdrop_cancel",sd:"reset",n:Date.now().toString(36)})});
+      ok=res.ok;if(!ok)why="HTTP "+res.status;
+    }catch(err){why="no connection"}
+    sdCancel.disabled=false;
+    const now=Date.now();
+    recent.unshift({cmd:"smartdrop_cancel",ts:now,ok:ok});saveRecent();renderRecent();
+    if(ok){
+      sdSet(null);disarm(sdb);sdb.classList.remove("sent","failed");
+      setSt(sdb,"ok","SmartDrop cancelled at "+timeFmt(now));
+    }else{
+      setSt(sdb,"err","Cancel not sent ("+why+"). Try again");
+    }
   });
 
   document.querySelectorAll(".cmd").forEach(b=>{
