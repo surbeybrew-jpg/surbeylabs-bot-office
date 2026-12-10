@@ -217,6 +217,9 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(1200px 700px at
   #elev:not(.open) .xcol{display:none}
 }
 @media(max-width:900px),(max-height:520px){body.sheet-open #elev{opacity:0;pointer-events:none;transition:opacity .2s}}
+/* ---- soft JS glide replaces native snap; pill shows the shaft cross-section ---- */
+#floors{scroll-snap-type:none!important}
+@media(max-width:900px),(max-height:520px){#elev:not(.open) .xcol{display:flex}#elev:not(.open){gap:4px}}
 /* ================= View tabs (Office / Shipping commands) ================= */
 .vtabs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);flex:none}
 .vtab{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:550;padding:7px 14px;min-height:34px;border-radius:999px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -1010,7 +1013,7 @@ const PLANTS_BY={
 function plantsFor(f){const a=(PLANTS_BY[f.theme]||PLANTS_BY.lab).slice();for(let r=3;r<f.rows;r++)a.push([19.5,5+4.4*(r-1),.9]);return a}
 function drawStatic(){
   const f=CUR,th=THEMES[f.theme];ctx=bgx;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
-  floorLayer(th);rugLayer(f);wallLayer(th);windowLayer(f);signLayer(f);th.decor(f);th.feature(f);th.lounge(f);shaftBack(f);elevStatic(f);shaftRails(f);
+  shaftBack(f);shaftRails(f);slabs(f,true);floorLayer(th);rugLayer(f);wallLayer(th);windowLayer(f);signLayer(f);th.decor(f);th.feature(f);th.lounge(f);elevStatic(f);slabs(f,false);
   ctx=mainx;f.bgDirty=false;
 }
 /* ---------- elevator: ONE glass/steel shaft runs through every floor of the tower ----------
@@ -1100,7 +1103,7 @@ function elevDyn(t,f){
 }
 
 /* ---------- shaft + car (dynamic: depends on scroll position and neighbours) ---------- */
-const SLAB=22; // thickness of the floor slab band drawn at the boundary between floors
+const slabH=f=>PHONE?20:Math.round(30*Math.max(.8,Math.min(1.25,f.S))); // thickness of the floor slab band drawn at the boundary between floors
 function shaftGeomC(f){ // canvas coords
   const x0=f.OX+EX*f.TW/2*f.S, x1=f.OX+(EX+EW)*f.TW/2*f.S;
   return {x0,x1,w:x1-x0,cx:(x0+x1)/2};
@@ -1149,29 +1152,36 @@ function shaftRails(f,t){ // steel rails + glass + cables, full canvas height, w
     ctx.fillStyle=pg;ctx.fillRect(x,0,pw,H);
     ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(s?x+pw-.8:x,0,.8,H);
   });
-  // ---- floor slabs: boundary with the floor above (top edge) and below (bottom edge) ----
-  const slab=(y,upper,lower,isTop)=>{
-    const h=SLAB*Math.max(.75,Math.min(1.2,k));
-    const y0=isTop?y:y-h;
-    // slab body across the stage, fading toward the left so it reads as a cut through the building
-    const sg=ctx.createLinearGradient(0,y0,0,y0+h);
-    sg.addColorStop(0,"#2a2e3a");sg.addColorStop(.18,"#1d2029");sg.addColorStop(.82,"#15171e");sg.addColorStop(1,"#262a35");
-    const fade=ctx.createLinearGradient(0,0,W_,0);fade.addColorStop(0,"rgba(21,23,30,0)");fade.addColorStop(.3,"rgba(24,27,35,.75)");fade.addColorStop(.7,"rgba(26,29,38,1)");fade.addColorStop(1,"rgba(29,32,42,1)");
-    ctx.fillStyle=fade;ctx.fillRect(0,y0,W_,h);
-    ctx.fillStyle="rgba(255,255,255,.035)";ctx.fillRect(0,y0+h*.45,W_,1);
-    ctx.fillStyle="rgba(255,255,255,.16)";ctx.fillRect(0,y0,W_,1);
-    ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(0,y0+h-1.2,W_,1.2);
-    // accent stripe of each floor on its side of the slab
-    if(isTop&&upper){ctx.fillStyle=hexA(upper.accent,.75);ctx.fillRect(0,y0-2.2,W_,2.2)}
-    if(!isTop&&lower){ctx.fillStyle=hexA(lower.accent,.75);ctx.fillRect(0,y0+h,W_,2.2)}
-    ctx.fillStyle=hexA(f.accent,.75);if(isTop)ctx.fillRect(0,y0+h,W_,2.2);else ctx.fillRect(0,y0-2.2,W_,2.2);
-    // shaft passes through the slab: dark opening + steel collar
-    ctx.fillStyle="#05060a";ctx.fillRect(g.x0,y0,g.w,h);
-    ctx.fillStyle="#6b7386";ctx.fillRect(g.x0-pw,y0,pw,h);ctx.fillRect(g.x1,y0,pw,h);
-  };
-  const up=upperIs(f),lo=lowerIs(f);
-  if(up)slab(0,up,null,true);
-  if(lo)slab(H,null,lo,false);
+  ctx.restore();
+}
+
+function roomPath(f){ // silhouette of the room (walls + floor) in canvas coords
+  const p=(x,y,z)=>[f.OX+(x-y)*f.TW/2*f.S, f.OY+(x+y)*f.TH/2*f.S-z*f.S];
+  return [p(0,f.FY,0),p(0,f.FY,WH),p(0,0,WH),p(f.FX,0,WH),p(f.FX,0,0),p(f.FX,f.FY,0)];
+}
+function slabs(f,isTop){ // thick concrete plates between floors; the shaft passes through them
+  const g=shaftGeomC(f),H=f.H,W_=f.W,h=slabH(f),pw=Math.max(3,g.w*.075);
+  const nb=isTop?upperIs(f):lowerIs(f);if(!nb)return;
+  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
+  const y0=isTop?0:H-h;
+  const cg=ctx.createLinearGradient(0,y0,0,y0+h);
+  cg.addColorStop(0,"#5d6068");cg.addColorStop(.12,"#4a4d55");cg.addColorStop(.8,"#34363d");cg.addColorStop(1,"#26282e");
+  ctx.fillStyle=cg;ctx.fillRect(0,y0,W_,h);
+  // concrete speckle + form-tie holes (deterministic)
+  const r=rng(7+f.idx*31+(isTop?3:0));ctx.fillStyle="rgba(0,0,0,.18)";
+  for(let i=0;i<W_/6;i++)ctx.fillRect(r()*W_,y0+2+r()*(h-4),1.4,1.4);
+  ctx.fillStyle="rgba(255,255,255,.06)";for(let i=0;i<W_/9;i++)ctx.fillRect(r()*W_,y0+2+r()*(h-4),1.2,1.2);
+  ctx.fillStyle="rgba(0,0,0,.35)";for(let x=24;x<W_;x+=72){ctx.beginPath();ctx.arc(x,y0+h/2,1.8,0,7);ctx.fill()}
+  ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(0,y0,W_,1);
+  ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(0,y0+h-1.5,W_,1.5);
+  // accent edges: neighbour floor on its side, this floor on ours
+  const a=3;
+  if(isTop){ctx.fillStyle=hexA(nb.accent,.85);ctx.fillRect(0,y0,W_,a);ctx.fillStyle=hexA(f.accent,.85);ctx.fillRect(0,y0+h-a,W_,a)}
+  else{ctx.fillStyle=hexA(f.accent,.85);ctx.fillRect(0,y0,W_,a);ctx.fillStyle=hexA(nb.accent,.85);ctx.fillRect(0,y0+h-a,W_,a)}
+  // shaft opening through the slab with steel collar
+  ctx.fillStyle="#05060a";ctx.fillRect(g.x0,y0,g.w,h);
+  ctx.fillStyle="#7a8396";ctx.fillRect(g.x0-pw,y0,pw,h);ctx.fillRect(g.x1,y0,pw,h);
+  ctx.fillStyle="rgba(200,210,230,.35)";[g.x0+g.w*.07,g.x1-g.w*.07].forEach(x=>ctx.fillRect(x-1,y0,2,h));
   ctx.restore();
 }
 /* ---------- the single car ---------- */
@@ -1181,7 +1191,9 @@ function carGeom(f){ // returns car box in this floor's canvas coords (the car i
   // viewport-relative door centre of the floor under the car: interpolate between neighbouring floors' door centres
   const fp=CAR.fp,i0=Math.floor(fp),i1=Math.min(FLOORS.length-1,i0+1),fr=fp-i0;
   const d0=FLOORS[i0]&&FLOORS[i0].W?doorCentreY(FLOORS[i0]):dcSelf,d1=FLOORS[i1]&&FLOORS[i1].W?doorCentreY(FLOORS[i1]):d0;
-  const dcView=d0+(d1-d0)*fr;
+  const VH=f.H, sl=slabH(f), B=VH-sl/2; // slab centre (between upper floor bottom and lower floor top) at fr=.5 sits at VH/2 in the viewport
+  const C=2*(VH/2)-(d0+d1)/2; // quadratic through d0 (fr0), VH/2 (fr.5), d1 (fr1)
+  const dcView=(1-fr)*(1-fr)*d0+2*fr*(1-fr)*C+fr*fr*d1;
   const shift=floorShift(f);           // canvas top relative to #floors viewport top (negative when scrolled past)
   const py=(x,y,z=0)=>f.OY+(x+y)*f.TH/2*f.S-z*f.S;
   const doorH=py(EX+EW/2,0,0)-py(EX+EW/2,0,WH-37);
@@ -1193,16 +1205,25 @@ function carLayer(f,t){
   const top=c.cy-c.ch/2,bot=c.cy+c.ch/2;
   if(bot<-40||top>f.H+40)return;
   ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
-  const inset=g.w*.11,x0=g.x0+inset,x1=g.x1-inset,w=x1-x0;
+  {const rp=roomPath(f);ctx.beginPath();ctx.rect(-5,-5,f.W+10,f.H+10);rp.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.clip("evenodd")}
+  // counterweight: moves opposite to the car (rises as the car goes down, and vice versa)
+  {const N_=FLOORS.length,cw=g.w*.2,cx0=g.x1-g.w*.09-cw,cwh=Math.max(14,c.ch*.55);
+   const cyw=c.cy+(((N_-1)/2-CAR.fp)*c.ch*2.2);
+   if(cyw+cwh/2>-10&&cyw-cwh/2<f.H+10){
+   ctx.strokeStyle="rgba(220,226,240,.45)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx0+cw/2,0);ctx.lineTo(cx0+cw/2,cyw-cwh/2);ctx.stroke();
+   const kg=ctx.createLinearGradient(cx0,0,cx0+cw,0);kg.addColorStop(0,"#3b404d");kg.addColorStop(.5,"#6d7588");kg.addColorStop(1,"#2b2f39");
+   ctx.fillStyle=kg;ctx.fillRect(cx0,cyw-cwh/2,cw,cwh);ctx.fillStyle="rgba(0,0,0,.45)";for(let k2=1;k2<5;k2++)ctx.fillRect(cx0,cyw-cwh/2+cwh*k2/5,cw,1);
+   ctx.fillStyle="#f2c94c";ctx.fillRect(cx0,cyw-cwh/2,cw,2)}}
+  const inset=g.w*.09,x0=g.x0+inset,x1=g.x1-g.w*.32,w=x1-x0,ccx=(x0+x1)/2;
   // cables from the car roof up to the top of the shaft
   ctx.strokeStyle="rgba(220,226,240,.55)";ctx.lineWidth=Math.max(1,1.1*k);
-  [g.cx-w*.12,g.cx+w*.12].forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,top);ctx.stroke()});
+  [ccx-w*.12,ccx+w*.12].forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,top);ctx.stroke()});
   // car body: lit cabin seen through glass, steel roof and floor
   const bg=ctx.createLinearGradient(0,top,0,bot);bg.addColorStop(0,"#fff1d2");bg.addColorStop(.55,"#f3d29a");bg.addColorStop(1,"#b98d52");
   ctx.fillStyle=bg;ctx.fillRect(x0,top,w,bot-top);
   ctx.fillStyle="rgba(90,60,30,.22)";ctx.fillRect(x0,top,w*.06,bot-top);ctx.fillRect(x1-w*.06,top,w*.06,bot-top);
   // ceiling light
-  ctx.fillStyle="rgba(255,250,230,.95)";ctx.fillRect(g.cx-w*.2,top+c.ch*.06,w*.4,Math.max(1.5,c.ch*.035));
+  ctx.fillStyle="rgba(255,250,230,.95)";ctx.fillRect(ccx-w*.2,top+c.ch*.06,w*.4,Math.max(1.5,c.ch*.035));
   // handrail
   ctx.fillStyle="rgba(120,90,50,.55)";ctx.fillRect(x0+w*.08,top+c.ch*.55,w*.84,Math.max(1,1.6*k));
   // roof cap and floor sill (steel)
@@ -1215,9 +1236,9 @@ function carLayer(f,t){
   const fi=Math.max(0,Math.min(FLOORS.length-1,Math.round(CAR.fp))),num=fnum(FLOORS[fi]);
   const fs=Math.max(9,Math.min(16,c.ch*.26));
   if(w>fs*1.1){ctx.font=`800 ${fs}px ${SANS}`;ctx.textAlign="center";ctx.textBaseline="middle";
-    ctx.fillStyle="rgba(60,40,15,.85)";ctx.fillText(String(num),g.cx,top+c.ch*.3);
+    ctx.fillStyle="rgba(60,40,15,.85)";ctx.fillText(String(num),ccx,top+c.ch*.3);
     if(CAR.moving&&CARST.dir){const ay=top+c.ch*.3+fs*.95,a=fs*.32;ctx.fillStyle=Math.floor(t/220)%2?"rgba(60,40,15,.9)":"rgba(60,40,15,.35)";ctx.beginPath();
-      if(CARST.dir>0){ctx.moveTo(g.cx-a,ay-a*.6);ctx.lineTo(g.cx+a,ay-a*.6);ctx.lineTo(g.cx,ay+a*.7)}else{ctx.moveTo(g.cx-a,ay+a*.6);ctx.lineTo(g.cx+a,ay+a*.6);ctx.lineTo(g.cx,ay-a*.7)}
+      if(CARST.dir>0){ctx.moveTo(ccx-a,ay-a*.6);ctx.lineTo(ccx+a,ay-a*.6);ctx.lineTo(ccx,ay+a*.7)}else{ctx.moveTo(ccx-a,ay+a*.6);ctx.lineTo(ccx+a,ay+a*.6);ctx.lineTo(ccx,ay-a*.7)}
       ctx.fill()}
     ctx.textAlign="start";ctx.textBaseline="alphabetic"}
   ctx.restore();
@@ -1469,14 +1490,14 @@ function labels(t){
   rects.sort((p,q)=>p.y-q.y);
   for(let i=0;i<rects.length;i++){const r=rects[i];r.x=Math.max(4,Math.min(W-4-r.w,r.x));
     for(let g=0;g<8;g++){let hit=false;for(let j=0;j<i;j++){const o=rects[j];if(r.x<o.x+o.w+4&&r.x+r.w>o.x-4&&r.y<o.y+o.h+3&&r.y+r.h>o.y-3){r.y=o.y+o.h+4;hit=true}}if(!hit)break}
-    r.y=Math.min(r.y,H-r.h-4)}
+    r.y=Math.min(r.y,H-r.h-4-(CUR&&lowerIs(CUR)?slabH(CUR):0))}
   // keep labels out of the elevator shaft (fixed on the right of every floor)
   if(CUR&&CUR.sec){const g=shaftGeomC(CUR),pw=Math.max(3,g.w*.075),sx0=g.x0-pw-3,sx1=g.x1+pw+3;
     rects.forEach(r=>{if(r.x<sx1&&r.x+r.w>sx0){const left=sx0-r.w;if(left>=4)r.x=left}});
     // re-resolve vertical overlaps after the horizontal shift
     for(let i=0;i<rects.length;i++){const r=rects[i];
       for(let g2=0;g2<8;g2++){let hit=false;for(let j=0;j<i;j++){const o=rects[j];if(r.x<o.x+o.w+4&&r.x+r.w>o.x-4&&r.y<o.y+o.h+3&&r.y+r.h>o.y-3){r.y=o.y+o.h+4;hit=true}}if(!hit)break}
-      r.y=Math.min(r.y,H-r.h-4)}}
+      r.y=Math.min(r.y,H-r.h-4-(CUR&&lowerIs(CUR)?slabH(CUR):0))}}
   rects.forEach(r=>{
     const n=r.n,act=hover===n||selected===n,col=BY[n].color,sc=SCOL[state[n].status];
     LRECT[n]={x0:r.x,x1:r.x+r.w,y0:r.y,y1:r.y+r.h};
@@ -1641,9 +1662,43 @@ function onScrollFloors(){
   if(scrollQ||view!=="office")return;
   scrollQ=requestAnimationFrame(()=>{scrollQ=0;const i=floorFromScroll();if(i!==curFloor){curFloor=i;markCur();renderElev()}});
 }
+/* soft scrolling: JS-driven glide between floors (native snap disabled) */
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+const GLIDE={raf:0,to:null,until:0,touch:false,startFl:0,idle:0,lastWheel:0,acc:0};
+const easeSoft=x=>1-Math.pow(1-x,3.2); // gentle ease-out, no overshoot
+function glideTo(y,ms){
+  const fl=$("floors");cancelAnimationFrame(GLIDE.raf);
+  const y0=fl.scrollTop,dy=y-y0;if(Math.abs(dy)<1){fl.scrollTop=y;GLIDE.to=null;return}
+  if(RM.matches){fl.scrollTop=y;GLIDE.to=null;return}
+  const d=ms||Math.min(1100,Math.max(650,420+Math.abs(dy)/fl.clientHeight*330)),t0=performance.now();GLIDE.to=y;
+  const step=t=>{const q=Math.min(1,(t-t0)/d);fl.scrollTop=y0+dy*easeSoft(q);if(q<1)GLIDE.raf=requestAnimationFrame(step);else{GLIDE.to=null;GLIDE.until=performance.now()}};
+  GLIDE.raf=requestAnimationFrame(step);
+}
 function goFloor(i){
   i=Math.max(0,Math.min(FLOORS.length-1,i));const f=FLOORS[i];if(!f||!f.sec)return;
-  const fl=$("floors");fl.scrollTo({top:i*fl.clientHeight,behavior:"smooth"});
+  const fl=$("floors");glideTo(i*fl.clientHeight);
+}
+function settleFloors(){ // after a touch/momentum scroll ends: ease to the nearest floor (max one floor per swipe)
+  if(GLIDE.touch||GLIDE.to!==null)return;
+  const fl=$("floors"),h=fl.clientHeight||1,p=fl.scrollTop/h;let i=Math.round(p);
+  i=Math.max(GLIDE.startFl-1,Math.min(GLIDE.startFl+1,i));i=Math.max(0,Math.min(FLOORS.length-1,i));
+  if(Math.abs(fl.scrollTop-i*h)>1)glideTo(i*h,Math.min(900,Math.max(600,Math.abs(fl.scrollTop-i*h)/h*900)));
+}
+function initGlide(){
+  const fl=$("floors");
+  fl.addEventListener("wheel",e=>{
+    if(e.ctrlKey||view!=="office")return;e.preventDefault();
+    const now=performance.now(),gap=now-GLIDE.lastWheel;GLIDE.lastWheel=now;
+    if(gap>260){GLIDE.acc=0;GLIDE.gest=false}
+    if(GLIDE.gest||GLIDE.to!==null||now-GLIDE.until<200){return} // one gesture = one floor; a new flick needs a short pause // one flick = one floor; ignore trackpad inertia tail
+    GLIDE.acc+=e.deltaMode===1?e.deltaY*30:e.deltaY;
+    if(Math.abs(GLIDE.acc)>=36){const h=fl.clientHeight||1,cur=Math.round(fl.scrollTop/h);goFloor(cur+(GLIDE.acc>0?1:-1));GLIDE.acc=0;GLIDE.gest=true}
+  },{passive:false});
+  fl.addEventListener("touchstart",()=>{GLIDE.touch=true;cancelAnimationFrame(GLIDE.raf);GLIDE.to=null;GLIDE.startFl=Math.round(fl.scrollTop/(fl.clientHeight||1))},{passive:true});
+  const end=()=>{GLIDE.touch=false;clearTimeout(GLIDE.idle);GLIDE.idle=setTimeout(settleFloors,160)};
+  fl.addEventListener("touchend",end,{passive:true});fl.addEventListener("touchcancel",end,{passive:true});
+  fl.addEventListener("scroll",()=>{if(GLIDE.to!==null||GLIDE.touch)return;clearTimeout(GLIDE.idle);GLIDE.idle=setTimeout(settleFloors,140)},{passive:true});
+  addEventListener("resize",()=>{const h=fl.clientHeight||1;fl.scrollTop=Math.round(fl.scrollTop/h)*h});
 }
 function scrollToCard(n){
   const f=floorOf(n);if(!f||!f.ros)return;
@@ -1686,7 +1741,7 @@ if(OK){
   FLOORS.forEach(f=>{buildFloorDom(f);planDesks(f)});
   layoutAll();renderPanels();CAR.openSince=performance.now();requestAnimationFrame(frame);
   {let lq=0;window.__ro=new ResizeObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;layoutAll()})});[$("needs"),$("top")].concat(FLOORS.map(f=>f.stageEl)).forEach(e=>__ro.observe(e))}
-  $("floors").addEventListener("scroll",onScrollFloors,{passive:true});addEventListener("scroll",onScrollFloors,{passive:true});
+  $("floors").addEventListener("scroll",onScrollFloors,{passive:true});initGlide();addEventListener("scroll",onScrollFloors,{passive:true});
   setInterval(()=>{$("clock").textContent=fmt(Date.now()/1000,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit"})+" "+tzName()},1000);
   setInterval(renderPanels,30000);
   const setConn=(c,t)=>{$("conn").className="conn "+c;$("conn-t").textContent=t};
