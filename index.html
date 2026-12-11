@@ -359,6 +359,14 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(1200px 700px at
   .wlist li{font-size:13px}
 }
 
+/* ---- remove bot button on roster cards ---- */
+.rc{position:relative}
+.rc .rmb{position:absolute;top:7px;right:7px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--faint);font:inherit;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;opacity:.55;transition:opacity .15s,color .15s,background .15s;-webkit-tap-highlight-color:transparent}
+.rc:hover .rmb,.rmb:focus-visible{opacity:1}
+.rc .rmb:hover{color:var(--block);border-color:rgba(255,107,107,.5);background:rgba(255,107,107,.1)}
+.rc .rmb.ask{opacity:1;color:#fff;background:rgba(255,107,107,.85);border-color:rgba(255,107,107,.9);font-size:11.5px;font-weight:700;padding:0 9px}
+.rc .badge{margin-right:26px}
+@media(hover:none){.rc .rmb{opacity:.8}}
 /* ================= View tabs (Office / Shipping commands) ================= */
 .vtabs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);flex:none}
 .vtab{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:550;padding:7px 14px;min-height:34px;border-radius:999px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -595,14 +603,11 @@ const BOTS_CFG=[
  {name:"Etsy Bot",floor:"SurbeyLabs",role:"Etsy orders & listings",color:"#f1793a",shape:"cube",aka:["etsy"]},
  {name:"Product Photos",floor:"SurbeyLabs",role:"Listing photography",color:"#ff7eb6",shape:"diamond",short:"Photos"},
  {name:"Surbeylabs Amazon",floor:"SurbeyLabs",role:"Amazon store",color:"#e9eef5",shape:"sphere",short:"Amazon",aka:["amazon"]},
- {name:"Cults 3D modler",floor:"SurbeyLabs",role:"3D models",color:"#c6f04a",shape:"donut",short:"Cults 3D",aka:["cults 3d modeler","cults"]},
  {name:"Viral Youtube Clipper",floor:"Youtube",role:"Daily Shorts",color:"#ff4d5e",shape:"cone",short:"Clipper",aka:["clipper","youtube clipper"]},
  {name:"Youtube Critic",floor:"Youtube",role:"Video feedback",color:"#ffa733",shape:"pyramid",short:"Critic",aka:["critic"]},
  {name:"Personal Email",floor:"Personal",role:"Inbox & calendar",color:"#5b8cff",shape:"sphere",short:"Email",aka:["email"],legacy:["Email"]},
  {name:"Tax",floor:"Personal",role:"Taxes & CRA",color:"#3fbf7f",shape:"pyramid"},
- {name:"Chat Bot",floor:"Personal",role:"General chat",color:"#4ee0c1",shape:"cube",aka:["chatbot"]},
- {name:"Random Things",floor:"Personal",role:"Odd jobs & lookups",color:"#d9b27c",shape:"capsule",short:"Random"},
- {name:"MTG Card Synergy Scanner",floor:"Personal",role:"MTG set scans",color:"#9b7bff",shape:"hex",short:"MTG Scanner",aka:["mtg"]}
+ {name:"Chat Bot",floor:"Personal",role:"General chat",color:"#4ee0c1",shape:"cube",aka:["chatbot"]}
 ];
 /* ---- registry (built from the config above, then extended at runtime) ---- */
 const THEME_ORDER=["lab","studio","home"],ACCENTS=["#7aa2ff","#ff4d5e","#f0b36a","#4ee0c1","#c58bff","#8fd14f","#ff8fd0","#7bdff2"];
@@ -652,10 +657,7 @@ const SEED_STATE={
  "ChitChats":{status:"done",job:"Nov 26 Etsy batch: import, buy, slip, print",note:"All 10 labels and slips printed to PL80E. $34.56 credit left.",ts:T("2026-11-26T21:12:00-07:00")},
  "Tax":{status:"done",job:"File 2025 T1 personal return",note:"NETFILEd. CRA usually takes about two weeks.",ts:T("2026-11-21T11:36:00-07:00")},
  "Product Photos":{status:"done",job:"Full listing photo set, top loader display",note:"11 square 2000×2000 plates delivered.",ts:T("2026-11-25T08:55:00-07:00")},
- "MTG Card Synergy Scanner":{status:"idle",job:"Daily new-set synergy scan",note:"Morning routine. Today: no new cards. Dune Secret Lair sale Nov 30, 10 AM MST.",ts:T("2026-11-28T07:20:00-07:00")},
- "Random Things":{status:"done",job:"Track G4C Sports SKS rail order 312107",note:"In transit. Expected Mon, Nov 30.",ts:T("2026-11-27T14:44:00-07:00")},
  "Viral Youtube Clipper":{status:"idle",job:"Daily Viral Shorts (3/day)",note:"Runs ~9 AM, 1 PM, 5 PM MST. GTA 6 Short live on Daily Dose of the Web.",ts:T("2026-11-28T16:19:00-07:00")},
- "Cults 3D modler":{status:"idle",job:"",note:"No activity recorded yet.",ts:0}
 };
 const emptyState=()=>({status:"idle",job:"",note:"No activity recorded yet.",ts:0});
 const seedFor=n=>{const s=SEED_STATE[n]||(n==="Personal Email"?SEED_STATE["Email"]:null);return s?JSON.parse(JSON.stringify(s)):emptyState()};
@@ -664,8 +666,6 @@ const SEED_FEED=[
  ["Viral Youtube Clipper","done","Explain zero views on Shorts","2026-11-28T16:19:00-07:00"],
  ["Viral Youtube Clipper","done","Rename channel to Daily Dose of the Web","2026-11-28T13:58:00-07:00"],
  ["Viral Youtube Clipper","done","Publish the GTA 6 Short","2026-11-28T13:57:00-07:00"],
- ["MTG Card Synergy Scanner","done","Daily scan: no new cards","2026-11-28T07:20:00-07:00"],
- ["Random Things","done","Track G4C Sports SKS rail order 312107","2026-11-27T14:44:00-07:00"],
  ["Email","done","Add a Dec 17 appointment to calendar","2026-11-27T09:16:00-07:00"],
  ["ChitChats","done","Nov 26 Etsy batch: all 10 labels printed","2026-11-26T21:12:00-07:00"],
  ["Etsy Bot","waiting","Add LX126072886NL as 2nd package","2026-11-26T20:32:00-07:00"],
@@ -754,10 +754,58 @@ const LS="surbeylabs-office:v1:"+key.slice(0,6)+key.length;
 let state,feed,seen;
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s){state=s.state;feed=s.feed;seen=new Set(s.seen)}}catch(e){}
 if(!state){state=JSON.parse(JSON.stringify(SEED_STATE));feed=SEED_FEED.slice();seen=new Set()}
+/* ---- removed bots ----
+   {"remove":"Name"} / {"remove":["A","B"]} or {"roster":[...current names...]} on the office feed removes desks on every device.
+   RETIRED = bots Tyson deleted (Dec 10 2026). A removed bot stays gone even when older statuses are replayed from the feed history;
+   only a status posted after the removal brings it back. Local removals (the x on a card) are kept per device. */
+const RETIRED_AT=1796959678;
+const RETIRED={"cults 3d modler":["cults 3d modeler","cults","cults3d modler","cults 3d","cults3d modeler"],"random things":["random"],"mtg card synergy scanner":["mtg","mtg scanner"]};
+const RMLS=LS+":removed",RMLS_LOCAL=LS+":removed-local";
+let REM={},REML={};
+try{REM=JSON.parse(localStorage.getItem(RMLS)||"{}")||{}}catch(e){REM={}}
+try{REML=JSON.parse(localStorage.getItem(RMLS_LOCAL)||"{}")||{}}catch(e){REML={}}
+Object.keys(RETIRED).forEach(k=>{if(REM[k]&&(REM[k].revived||REM[k].alias))return;const ts=Math.max(RETIRED_AT,REM[k]&&REM[k].ts||0);REM[k]={ts,name:(REM[k]&&REM[k].name)||k};RETIRED[k].forEach(a=>{REM[norm(a)]={ts,name:k}})});
+const saveRem=()=>{try{localStorage.setItem(RMLS,JSON.stringify(REM));localStorage.setItem(RMLS_LOCAL,JSON.stringify(REML))}catch(e){}};
+saveRem();
+const remEntry=k=>{const a=REM[k],b=REML[k];if(a&&b)return a.ts>=b.ts?a:b;return a||b};
+const isRemoved=(name,ts)=>{const r=remEntry(norm(name));return !!r&&ts<=r.ts};
+let confirmRm=null,confirmT=0;
+function removeBotLocal(n){
+  const b=BY[n];if(!b)return;
+  const f=floorByName(b.floor);if(f)f.bots=f.bots.filter(x=>x!==n);
+  BOTS=BOTS.filter(x=>x.name!==n);NAMES=NAMES.filter(x=>x!==n);delete BY[n];
+  Object.keys(AKA).forEach(k=>{if(AKA[k]===n)delete AKA[k]});
+  delete state[n];feed=feed.filter(x=>x.bot!==n);try{openSet.delete(n)}catch(e){}
+  try{if(selected===n)selected=null}catch(e){}try{delete HIT[n];delete LBL[n];delete LRECT[n]}catch(e){}
+  DYN.bots=DYN.bots.filter(c=>c.name!==n);delete DYN.moves[n];
+}
+function markRemoved(raw,ts,local){
+  const name=cleanName(raw);if(!name)return false;
+  const k=norm(name),canon=AKA[k]||name,store=local?REML:REM;
+  const keys=new Set([k,norm(canon)]);
+  Object.keys(AKA).forEach(a=>{if(AKA[a]===canon)keys.add(a)});
+  if(RETIRED[norm(canon)])RETIRED[norm(canon)].forEach(a=>keys.add(norm(a)));
+  keys.forEach(x=>{if(!store[x]||ts>=store[x].ts)store[x]={ts,name:canon}});
+  if(BY[canon]&&!(state[canon]&&state[canon].ts>ts))removeBotLocal(canon);
+  feed=feed.filter(x=>!(norm(x.bot)===norm(canon)&&x.ts<=ts));
+  saveRem();saveDyn();save();return true;
+}
+function handleControl(o,m){
+  const ts=m.time||Math.floor(Date.now()/1000);
+  if(o.remove!=null){[].concat(o.remove).forEach(x=>{if(typeof x==="string")markRemoved(x,ts,false)})}
+  if(Array.isArray(o.roster)){
+    const keep=new Set();
+    o.roster.forEach(x=>{if(typeof x!=="string")return;const c=AKA[norm(cleanName(x))];keep.add(norm(c||cleanName(x)));keep.add(norm(cleanName(x)))});
+    if(keep.size)NAMES.slice().forEach(n=>{if(!keep.has(norm(n)))markRemoved(n,ts,false)});
+  }
+  TOPO=false;topologyChanged();
+}
 let DYN={floors:[],bots:[],moves:{}};
 try{const d=JSON.parse(localStorage.getItem(LS+":dyn")||"null");if(d&&typeof d==="object")DYN={floors:Array.isArray(d.floors)?d.floors:[],bots:Array.isArray(d.bots)?d.bots:[],moves:d.moves&&typeof d.moves==="object"?d.moves:{}}}catch(e){}
 DYN.floors.forEach(addFloor);
+DYN.bots=DYN.bots.filter(c=>{if(!c||!c.name)return false;const r=remEntry(norm(c.name));return !r||!!(state[c.name]&&state[c.name].ts>r.ts)});
 DYN.bots.forEach(c=>{if(c&&c.name)addBot(c,c.floor)});
+NAMES.slice().forEach(n=>{const r=remEntry(norm(n));if(r&&!(state[n]&&state[n].ts>r.ts))removeBotLocal(n)});
 Object.keys(DYN.moves).forEach(n=>moveBot(n,DYN.moves[n]));
 const saveDyn=()=>{try{localStorage.setItem(LS+":dyn",JSON.stringify(DYN))}catch(e){}};
 NAMES.forEach(n=>{if(!state[n]){
@@ -765,6 +813,8 @@ NAMES.forEach(n=>{if(!state[n]){
   state[n]=(n==="Personal Email"&&old)?old:seedFor(n)}});
 // names used before floors existed ("Email") and stray "+" prefixes in stored history
 feed.forEach(f=>{const c=AKA[norm(f.bot)];if(c)f.bot=c});
+feed=feed.filter(f=>!isRemoved(f.bot,f.ts));
+Object.keys(state).forEach(n=>{if(!BY[n]&&isRemoved(n,(state[n]&&state[n].ts)||0))delete state[n]});
 delete state["Email"];
 feed.sort((a,b)=>b.ts-a.ts);
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify({state,feed:feed.slice(0,150),seen:[...seen].slice(-400)}))}catch(e){}};
@@ -776,10 +826,19 @@ const ago=ts=>{if(!ts)return "never";const s=Math.max(0,Date.now()/1000-ts);if(s
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let TOPO=false; // a floor or a bot was added/moved while parsing
 const cleanSection=s=>{if(typeof s!=="string")return "";return s.replace(/\s+/g," ").trim().slice(0,24)};
-function ensureBot(raw,section){
+function ensureBot(raw,section,ts){
   if(typeof raw!=="string"&&typeof raw!=="number")return null;
   const name=cleanName(raw);if(!name)return null;
+  if(ts!=null&&isRemoved(name,ts))return null; // removed, and this status is not newer than the removal
   let n=AKA[norm(name)],fl=null;
+  if(ts!=null){const r=remEntry(norm(name))||(n&&remEntry(norm(n)));
+    if(r&&ts>r.ts){const rn=norm(r.name);
+      [REM,REML].forEach(st=>{Object.keys(st).forEach(k=>{if(st[k].revived)return;if(k===norm(name)||norm(st[k].name)===rn||norm(st[k].name)===norm(name)||(n&&norm(st[k].name)===norm(n)))delete st[k]})});
+      // keep retired aliases pointing at the canonical name so e.g. "cults" does not become a second bot
+      Object.keys(RETIRED).forEach(rk=>{if(rk===rn||RETIRED[rk].map(norm).includes(rn)||rk===norm(name))RETIRED[rk].forEach(a=>{AKA[norm(a)]=r.name;REM[norm(a)]={ts:r.ts,name:rk,alias:true}})});
+      if(RETIRED[rn])REM[rn]={ts:r.ts,name:rn,alias:true};
+      const rk=Object.keys(RETIRED).find(k=>k===norm(r.name)||RETIRED[k].map(norm).includes(norm(r.name))||k===norm(name)||RETIRED[k].map(norm).includes(norm(name)));if(rk)REM[rk]={ts:r.ts,name:rk,revived:true} // remember the revival across reloads
+      saveRem()}}
   if(section){
     fl=floorByName(section);
     if(!fl){fl=addFloor({name:section});if(!fl)return null;DYN.floors.push({name:fl.name,theme:fl.theme,accent:fl.accent,sign:fl.sign,sub:fl.sub});TOPO=true}
@@ -803,7 +862,7 @@ function parse(m){
   if(["start","started","busy"].includes(st))st="working";
   if(["error","stuck"].includes(st))st="blocked";
   if(!STATUSES.includes(st))return null;
-  const bot=ensureBot(o.bot||o.b,cleanSection(o.section||o.floor||o.sec));
+  const bot=ensureBot(o.bot||o.b,cleanSection(o.section||o.floor||o.sec),m.time||Math.floor(Date.now()/1000));
   if(!bot)return null;
   return{id:m.id,bot,status:st,job:String(o.job||o.j||"").slice(0,140),note:String(o.note||o.n||"").slice(0,240),ts:m.time||Math.floor(Date.now()/1000)};
 }
@@ -1707,7 +1766,7 @@ function cardHTML(b){
   const hist=open?feed.filter(f=>f.bot===n).slice(0,4).map(f=>`<div><time>${esc(tfmt(f.ts))}</time><span>${esc(LABEL[f.status])}${f.text?" · "+esc(f.text):""}</span></div>`).join(""):"";
   const job=s.job||(!s.note?"No current job":s.note);
   return `<div class="rc ${s.status}${selected===n?" sel":""}${open?" open":""}" data-bot="${esc(n)}" style="--bc:${b.color}">
-  <div class="av">${avSVG(b)}</div><div class="nm">${esc(n)}</div><span class="badge">${LABEL[s.status]}</span><div class="rl">${esc(b.role)}</div>
+  <div class="av">${avSVG(b)}</div><div class="nm">${esc(n)}</div><span class="badge">${LABEL[s.status]}</span><button type="button" class="rmb${confirmRm===n?" ask":""}" data-rm="${esc(n)}" aria-label="${confirmRm===n?"Confirm removing":"Remove"} ${esc(n)} from the office" title="Remove from the office">${confirmRm===n?"Remove?":"\u00d7"}</button><div class="rl">${esc(b.role)}</div>
   <div class="job">${esc(job)}</div>${s.job&&s.note?`<div class="note">${esc(s.note)}</div>`:""}
   <div class="meta"><span>Updated <em>${ago(s.ts)}</em></span><span>${esc(tfmt(s.ts))}</span></div>${hist?`<div class="hist">${hist}</div>`:""}</div>`;
 }
@@ -1864,6 +1923,12 @@ function scrollToCard(n){
 function pick(f,x,y){let best=null,bd=1e9;f.bots.forEach(n=>{
   [HIT[n],LRECT[n]].forEach(h=>{if(!h)return;const p=8;if(x>=h.x0-p&&x<=h.x1+p&&y>=h.y0-p&&y<=h.y1+p){const d=Math.hypot(x-(h.x0+h.x1)/2,y-(h.y0+h.y1)/2);if(d<bd){bd=d;best=n}}})});return best}
 document.addEventListener("click",e=>{
+  const rb=e.target.closest("[data-rm]");
+  if(rb){e.stopPropagation();const n=rb.dataset.rm;
+    if(confirmRm===n){confirmRm=null;clearTimeout(confirmT);markRemoved(n,Math.floor(Date.now()/1000),true);TOPO=false;topologyChanged()}
+    else{confirmRm=n;clearTimeout(confirmT);confirmT=setTimeout(()=>{confirmRm=null;renderPanels()},4000);renderPanels()}
+    return}
+  if(confirmRm){confirmRm=null;clearTimeout(confirmT);renderPanels()}
   const sg=e.target.closest("[data-sheet]");
   if(sg){sheetOpen=!sheetOpen;FLOORS.forEach(f=>f.ros&&f.ros.classList.toggle("sheet-open",sheetOpen));document.body.classList.toggle("sheet-open",sheetOpen);renderPanels();return}
   const g=e.target.closest("[data-go]");
@@ -2099,7 +2164,7 @@ if(OK){
   function connect(){
     es=new EventSource("https://ntfy.sh/"+encodeURIComponent(key)+"/sse?since="+(lastId||"all"));setConn("connecting","Connecting…");
     es.onopen=()=>{backoff=1000;setConn("live","Live")};
-    es.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m.event!=="message")return;lastId=m.id;{let wo=null;try{const j=JSON.parse(m.message);if(j&&typeof j==="object"&&j.widget)wo=j}catch(_){}if(wo){handleWidget(wo,m);return}}const e=parse(m);if(TOPO){TOPO=false;saveDyn();topologyChanged()}if(!e)return;
+    es.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m.event!=="message")return;lastId=m.id;{let wo=null;try{const j=JSON.parse(m.message);if(j&&typeof j==="object"&&j.widget)wo=j}catch(_){}if(wo){handleWidget(wo,m);return}}{let co=null;try{const j=JSON.parse(m.message);if(j&&typeof j==="object"&&(j.remove!=null||Array.isArray(j.roster)))co=j}catch(_){}if(co){handleControl(co,m);return}}const e=parse(m);if(TOPO){TOPO=false;saveDyn();topologyChanged()}if(!e)return;
       if(apply(e,Date.now()/1000-m.time<120)){save();renderPanels()}};
     es.onerror=()=>{setConn("err","Reconnecting…");es.close();setTimeout(connect,backoff);backoff=Math.min(backoff*2,30000)};
   }
