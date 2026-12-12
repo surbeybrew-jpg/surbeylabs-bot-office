@@ -94,16 +94,27 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(1200px 700px at
 .ev i{width:7px;height:7px;border-radius:50%;background:var(--c)}
 .ev.fresh b{color:var(--c)}
 /* selected-bot strip over the scene */
-#card{position:absolute;left:12px;bottom:62px;z-index:6;width:min(460px,calc(100% - var(--rw) - 48px));padding:12px 14px;display:none;max-height:44%;overflow:auto}
-#card .hd{display:flex;align-items:center;gap:10px}
-#card .av{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:rgba(255,255,255,.06)}
-#card .t{flex:1;min-width:0}
-#card h3{font-size:16px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
-#card .zone{font-size:11.5px;color:var(--faint)}
-#card .x{cursor:pointer;color:var(--muted);font-size:22px;line-height:1;border:0;background:none;padding:6px 8px;margin:-6px -8px -6px 0}
-#card .v{font-size:14px;line-height:1.45;margin-top:9px;overflow-wrap:anywhere}
-#card .v.m{color:var(--muted);font-size:13px;margin-top:4px}
-#card .u{font-size:11.5px;color:var(--faint);margin-top:8px;font-family:var(--mono)}
+#card,#pcard{position:absolute;left:12px;bottom:62px;z-index:6;width:min(460px,calc(100% - var(--rw) - 48px));padding:12px 14px;display:none;max-height:44%;overflow:auto}
+#card .hd,#pcard .hd{display:flex;align-items:center;gap:10px}
+#card .av,#pcard .av{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:rgba(255,255,255,.06)}
+#card .t,#pcard .t{flex:1;min-width:0}
+#card h3,#pcard h3{font-size:16px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
+#card .zone,#pcard .zone{font-size:11.5px;color:var(--faint)}
+#card .x,#pcard .x{cursor:pointer;color:var(--muted);font-size:22px;line-height:1;border:0;background:none;padding:6px 8px;margin:-6px -8px -6px 0}
+#card .v,#pcard .v{font-size:14px;line-height:1.45;margin-top:9px;overflow-wrap:anywhere}
+#card .v.m,#pcard .v.m{color:var(--muted);font-size:13px;margin-top:4px}
+#card .u,#pcard .u{font-size:11.5px;color:var(--faint);margin-top:8px;font-family:var(--mono)}
+#pcard .pb{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
+#pcard .pb i{display:block;height:100%;background:var(--pc,#7aa2ff);border-radius:5px}
+#pcard .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 12px;margin-top:10px}
+#pcard .pg small{display:block;color:var(--faint);font-size:11px}
+#pcard .pg b{font-weight:650;font-size:13.5px;white-space:nowrap}
+#pcard .ptag{margin-top:9px;padding:6px 9px;border-radius:8px;font-size:12px;line-height:1.35}
+#pcard .ptag.ex{background:rgba(242,201,76,.16);color:#f2c94c}
+#pcard .ptag.st{background:rgba(255,255,255,.07);color:var(--muted)}
+#pcard .badge{flex:none}
+@media(min-width:901px) and (min-height:521px){#pcard{width:min(400px,calc(100% - var(--rw) - 140px))}#pcard.r{left:auto;right:calc(var(--rw) + 48px)}}
+@media(max-width:560px){#pcard .pg{grid-template-columns:repeat(2,1fr)}}
 .setup{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:var(--bg)}
 .setup>div{max-width:520px;text-align:center;padding:24px}
 .setup h1{font-size:30px;font-weight:560;letter-spacing:-.02em;margin:10px 0}
@@ -126,7 +137,7 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(1200px 700px at
   .nitem{max-width:none}
   .froster{position:static;order:3;width:auto;margin:12px 12px 0;overflow:visible;padding:12px 10px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   #ticker{display:none}
-  #card{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-height:45vh;z-index:30}
+  #card,#pcard{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-height:45vh;z-index:30}
   .rc{grid-template-columns:48px 1fr auto}
   .rc .av{width:48px;height:48px}
   .rc .job{font-size:15px}
@@ -167,7 +178,7 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(1200px 700px at
 .fempty{padding:14px 6px;color:var(--muted);font-size:13px;line-height:1.55}
 .fempty code{font-family:var(--mono);font-size:12px;color:var(--text)}
 .froster .acth{margin-top:16px}
-@media(min-width:901px) and (min-height:521px){.fneeds{display:none}#card{left:100px;width:min(460px,calc(100% - var(--rw) - 140px))}}
+@media(min-width:901px) and (min-height:521px){.fneeds{display:none}#card,#pcard{left:100px;width:min(460px,calc(100% - var(--rw) - 140px))}}
 @media(max-width:900px),(max-height:520px){
   #elev{position:fixed;left:8px;right:auto;top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:50px;padding:5px 4px;gap:4px;z-index:15;border-radius:16px;justify-content:flex-end}
   #elev .eb{padding:5px 1px 4px;border-radius:10px}
@@ -483,6 +494,7 @@ body:not(.v-ship) #ship{display:none!important}
 <div id="stage"><div id="floors" tabindex="-1"><section id="sumpg" class="sumpg" aria-label="Daily summary"></section></div></div>
 <nav id="elev" class="glass" aria-label="Floors" hidden></nav>
 <div id="card" class="glass"></div>
+<div id="pcard" class="glass"></div>
 <div id="top" class="glass" hidden>
   <div class="brand"><small>SurbeyLabs</small><b>Bot Office</b></div>
   <div class="chips" id="chips"></div>
@@ -1735,7 +1747,7 @@ function fr(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(_r(x),_r(y),_r(w),_r(h))}
 function ol(g,x,y,w,h,c,k){x=_r(x);y=_r(y);g.fillStyle=k||FP.ink;g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);g.fillStyle=c;g.fillRect(x+1,y+1,w-2,h-2)}
 function px(g,x,y,c){g.fillStyle=c;g.fillRect(_r(x),_r(y),1,1)}
 /* tiny 3x5 pixel font for signs, clocks and the elevator display */
-const F35={A:"010101111101101",B:"110101110101110",C:"011100100100011",D:"110101101101110",E:"111100110100111",F:"111100110100100",G:"011100101101011",H:"101101111101101",I:"111010010010111",J:"001001001101010",K:"101101110101101",L:"100100100100111",M:"101111111101101",N:"110101101101101",O:"010101101101010",P:"110101110100100",Q:"010101101110011",R:"110101110101101",S:"011100010001110",T:"111010010010010",U:"101101101101111",V:"101101101101010",W:"101101111111101",X:"101101010101101",Y:"101101010010010",Z:"111001010100111",
+const F35={"%":"101001010100101",A:"010101111101101",B:"110101110101110",C:"011100100100011",D:"110101101101110",E:"111100110100111",F:"111100110100100",G:"011100101101011",H:"101101111101101",I:"111010010010111",J:"001001001101010",K:"101101110101101",L:"100100100100111",M:"101111111101101",N:"110101101101101",O:"010101101101010",P:"110101110100100",Q:"010101101110011",R:"110101110101101",S:"011100010001110",T:"111010010010010",U:"101101101101111",V:"101101101101010",W:"101101111111101",X:"101101010101101",Y:"101101010010010",Z:"111001010100111",
  "0":"111101101101111","1":"010110010010111","2":"110001010100111","3":"110001010001110","4":"101101111001001","5":"111100110001110","6":"011100111101111","7":"111001010010010","8":"111101111101111","9":"111101111001110","!":"010010010000010","?":"110001010000010",":":"000010000010000","-":"000000111000000",".":"000000000000010","+":"000010111010000"," ":"000000000000000"};
 function ftw(s){return s.length*4-1}
 function ftxt(g,s,x,y,c){g.fillStyle=c;x=_r(x);y=_r(y);for(let i=0;i<s.length;i++){const m=F35[s[i].toUpperCase()]||F35[" "];for(let k=0;k<15;k++)if(m[k]==="1")g.fillRect(x+i*4+(k%3),y+((k/3)|0),1,1)}}
@@ -2049,10 +2061,10 @@ function farmPlan(f,cw,ch,dpr){ // css width/height available for the room -> ar
     const C=Math.floor((cw*dpr-6*A)/(FTILE*A)),R=Math.floor((ch*dpr)/(FTILE*A));
     if(C<11)continue;
     const nf=Math.max(1,Math.min(5,Math.floor((C-3)/4))),nd=Math.max(1,Math.min(nf,C>=24?Math.ceil(N/2):Math.ceil(N/3)||1,Math.ceil(N/2)||1)),nr=Math.max(1,Math.ceil(N/nd));
-    const need=6+4*nr+(PHONE?5:4);
+    const np=prCount(),cols0=Math.max(1,Math.min(np,Math.floor((C*16-48)/40))),prow0=Math.ceil(np/cols0),narrow0=(C*16-(3+4*nd)*16)<64,need=6+4*nr+Math.ceil((4+48*prow0+(narrow0?30:0)+37)/16);
     if(R>=need){best={A,C:Math.min(C,36),R:Math.min(R,need+8),nd,nr,need};break}
   }
-  if(!best){const A=2,C=Math.max(11,Math.min(36,Math.floor((cw*dpr-6*A)/(FTILE*A)))),nf=Math.max(1,Math.min(5,Math.floor((C-3)/4))),nd=Math.max(1,Math.min(nf,Math.ceil(N/2)||1)),nr=Math.max(1,Math.ceil(N/nd)),need=6+4*nr+4;best={A,C,R:Math.max(need,Math.floor((ch*dpr)/(FTILE*A))),nd,nr,need}}
+  if(!best){const A=2,C=Math.max(11,Math.min(36,Math.floor((cw*dpr-6*A)/(FTILE*A)))),nf=Math.max(1,Math.min(5,Math.floor((C-3)/4))),nd=Math.max(1,Math.min(nf,Math.ceil(N/2)||1)),nr=Math.max(1,Math.ceil(N/nd)),need=6+4*nr+Math.ceil((4+48*Math.ceil(prCount()/Math.max(1,Math.min(prCount(),Math.floor((C*16-48)/40))))+70)/16);best={A,C,R:Math.max(need,Math.floor((ch*dpr)/(FTILE*A))),nd,nr,need}}
   return best;
 }
 const farmLane=(i)=>96+64*i+60; // feet baseline for walking in the aisle below desk row i (i=-1 is the aisle under the back wall)
@@ -2064,7 +2076,7 @@ function farmFit(f,mT,mB){
   const Tm=Math.max(mT,upperIs(f)?slabH(f)+3:6),Bm=Math.max(mB,lowerIs(f)?slabH(f)+3:6);
   const chAvail=B-T;
   const plan=farmPlan(f,Rr-L,chAvail,dpr),{A,C,R,nd,nr}=plan,k=A/dpr;
-  const fm={A,C,R,nd,nr,dpr,k,N:f.bots.length,XT:C*16,YB:R*16};
+  const fm={A,C,R,nd,nr,dpr,k,N:f.bots.length,XT:C*16,YB:R*16,np:prCount()};
   const availW=(Rr-L)*dpr,availH=(B-T)*dpr;
   fm.ox=Math.round((L*dpr+(availW-C*16*A)/2)/A);fm.oy=Math.round((T*dpr+(availH-R*16*A)/2)/A);
   fm.aw=Math.ceil(f.W*dpr/A)+1;fm.ah=Math.ceil(f.H*dpr/A)+1;
@@ -2075,20 +2087,21 @@ function farmFit(f,mT,mB){
   ["fireplace","coffee","cooler","tcg","bookshelf","fishtank","plant","tcg","plant","bookshelf","fishtank","plant","tcg","plant"].forEach(kk=>{const w=FST[kk].w;if(cx+w<=fm.XT){sts.push({k:kk,x:cx,yb:80,n:used[kk]||0});used[kk]=(used[kk]||0)+1;cx+=w}});
   fm.topEnd=cx;
   // left strip
-  let cy=100;const left=[["printer",{col:"#f1793a",pcol:"#35b8c4",ph:.1},56],["printer",{col:"#4d7fc4",pcol:"#f2c94c",ph:.55},56],["spoolrack",{seed:0},34]];
+  let cy=100;const left=[["spoolrack",{seed:0},34]];
   if(!used.bookshelf)left.push(["bookshelf",{},52]);if(!used.fishtank)left.push(["fishtank",{},44]);left.push(["cratestack",{},32],["spoolrack",{seed:4},34]);
   left.forEach(([kk,o,fp])=>{if(cy+fp<=fm.YB-4){sts.push(Object.assign({k:kk,x:0,yb:cy+fp-2,left:true},o));cy+=fp}});
   // bottom band
   let bx=48;const bot=[];["shipping","boxpile","workbench","cubbies","hay","cratestack","plant","scarecrow","boxpile","plant","hay","plant"].forEach(kk=>{const w=FST[kk].w;if(bx+w<=fm.XT){bot.push({k:kk,x:bx,yb:fm.YB-3});bx+=w}});
   bot.forEach(s=>sts.push(s));
-  const laneEnd=96+64*nr;
-  if(fm.YB-laneEnd>=96){const tx=48+nd*32-24;sts.push({k:"tcgtable",x:tx,yb:fm.YB-44});fm.rug2={x:tx-12,y:fm.YB-44-26,w:72,h:34}}
+  const laneEnd=96+64*nr;fm.LE=laneEnd;fm.pb=prLayout(fm);
+  const lw0=fm.XT-(3+4*nd)*16,padN=lw0<64?30:0;
+  if(fm.YB-fm.pb.y1-padN>=78){const tx=48+nd*32-24;sts.push({k:"tcgtable",x:tx,yb:fm.YB-44});fm.rug2={x:tx-12,y:fm.YB-44-26,w:72,h:34}}
   // lounge (wide rooms) or a rug in the bottom band (narrow ones)
   const xr0=(3+4*nd)*16,wr=fm.XT-xr0;fm.lounge=wr>=64?{x:xr0,w:wr}:null;
   if(fm.lounge){const lx=xr0+Math.round((wr-64)/2);fm.rug={x:lx,y:150,w:64,h:30,c1:"#9c3d36",c2:"#e6cf9a"};
     sts.push({k:"lamp",x:xr0+2,yb:136},{k:"armchair",x:Math.min(fm.XT-36,lx+72),yb:176},{k:"plant",x:fm.XT-20,yb:124},{k:"plant",x:xr0+4,yb:fm.YB-26});
     fm.pets=[{kind:"cat",x:lx+8,y:176},{kind:"dog",x:lx+30,y:176}]}
-  else{if(wr>=16){sts.push({k:"lamp",x:xr0+((wr-16)>>1),yb:150},{k:"plant",x:xr0+((wr-16)>>1),yb:216})}const ry=96+64*nr+3;fm.rug={x:48+Math.round(((fm.XT-48)-64)/2),y:ry,w:64,h:26,c1:"#9c3d36",c2:"#e6cf9a"};fm.pets=[{kind:"cat",x:fm.rug.x+8,y:ry+22},{kind:"dog",x:fm.rug.x+30,y:ry+22}]}
+  else{if(wr>=16){sts.push({k:"lamp",x:xr0+((wr-16)>>1),yb:150},{k:"plant",x:xr0+((wr-16)>>1),yb:216})}const ry=fm.pb.y1+2;fm.rug={x:48+Math.round(((fm.XT-48)-64)/2),y:ry,w:64,h:26,c1:"#9c3d36",c2:"#e6cf9a"};fm.pets=[{kind:"cat",x:fm.rug.x+8,y:ry+22},{kind:"dog",x:fm.rug.x+30,y:ry+22}]}
   fm.sts=sts;
   // windows + wall decor
   fm.win=[];fm.decor=[];
@@ -2107,17 +2120,18 @@ function farmFit(f,mT,mB){
   const D=[];const top=sts.filter(s=>!s.left&&s.yb===80);
   top.forEach(s=>{const w=FST[s.k].w;const lab={coffee:"coffee",cooler:"cooler",fireplace:"fire",tcg:"tcg",fishtank:"fish",bookshelf:"books"}[s.k];if(lab)D.push({k:lab,x:s.x+(w>>1),y:92,dw:lab==="coffee"?[7,11]:lab==="cooler"?[4,7]:[5,9],hold:lab==="coffee"?"mug":lab==="cooler"?"cup":null,face:"u"})});
   if(fm.win.length){const w=fm.win[fm.win.length-1];D.push({k:"window",x:w.x+16,y:92,dw:[6,10],face:"u"})}
-  sts.filter(s=>s.left&&(s.k==="printer"||s.k==="spoolrack"||s.k==="fishtank"||s.k==="bookshelf")).forEach(s=>D.push({k:s.k==="printer"?"printer":"stuff",x:40,y:s.yb-8,dw:[5,9],face:"l"}));
+  sts.filter(s=>s.left&&(s.k==="spoolrack"||s.k==="fishtank"||s.k==="bookshelf")).forEach(s=>D.push({k:"stuff",x:40,y:s.yb-8,dw:[5,9],face:"l"}));
+  fm.pb.units.forEach(u=>D.push({k:"printer",x:u.x+16,y:farmLane(nr-1),dw:[5,9],face:"d"}));
   const bdest=(kk,lab,dw)=>{const s=sts.find(q=>q.k===kk);if(s)D.push({k:lab,x:s.x+(FST[kk].w>>1),y:s.yb-FST[kk].h-2,dw,face:"d"})};
   bdest("shipping","ship",[5,9]);bdest("workbench","bench",[6,10]);bdest("cubbies","parcels",[4,7]);
   {const tt=sts.find(q=>q.k==="tcgtable");if(tt)D.push({k:"cards",x:tt.x-16,y:tt.yb-4,dw:[7,12],face:"r"})}
-  if(fm.rug&&fm.pets)D.push({k:"pets",x:fm.rug.x+(fm.lounge?-6:fm.rug.w/2),y:fm.lounge?fm.rug.y+34:farmLane(nr-1),dw:[6,10],face:fm.lounge?"r":"d"});
+  if(fm.rug&&fm.pets)D.push({k:"pets",x:fm.rug.x+(fm.lounge?-6:fm.rug.w/2),y:fm.lounge?fm.rug.y+34:fm.rug.y+6,dw:[6,10],face:fm.lounge?"r":"d"});
   fm.dests=D;
   // door (lift) geometry, css
   const doorH=(WH-37)*f.S,minC=T+doorH/2+10,maxC=B-doorH/2-10,wantC=(fm.oy+96+40)*k;
   const dcy=Math.max(minC,Math.min(maxC,wantC));
   fm.door={cy:dcy,h:doorH,top:dcy-doorH/2,bot:dcy+doorH/2};
-  const old=f.fm;if(old&&old.C===C&&old.nd===nd&&old.nr===nr&&old.R===R&&old.N===fm.N){fm.bs=old.bs;fm.scv=old.scv;fm.dcv=old.dcv;fm.lt=old.lt}
+  const old=f.fm;if(old&&old.C===C&&old.nd===nd&&old.nr===nr&&old.R===R&&old.N===fm.N&&old.np===fm.np){fm.bs=old.bs;fm.scv=old.scv;fm.dcv=old.dcv;fm.lt=old.lt}
   fm.need=plan.need;fm.Tm=Tm;fm.Bm=Bm;f.cv.style.imageRendering="pixelated";f.fm=fm;fm.bay=farmBayGeom(f);f.bgDirty=true;return fm;
 }
 /* ---------- time of day ---------- */
@@ -2183,6 +2197,7 @@ function farmStaticArt(f){
   fr(g,0,64,XT,3,"rgba(60,30,10,.38)");fr(g,0,67,XT,2,"rgba(60,30,10,.16)");
   // ----- rugs: one per desk in the bot's colour, plus the pets' rug
   Object.keys(fm.desks).forEach(n=>{const d=fm.desks[n],c=BY[n].color;fRug(g,d.x+1,d.y+44,46,15,shade(c,.55),shade(c,.9))});
+  if(fm.pb)fMat(g,fm.pb.mx,fm.pb.my,fm.pb.mw,fm.pb.mh);
   if(fm.rug2)fRug(g,fm.rug2.x,fm.rug2.y,fm.rug2.w,fm.rug2.h,"#2f5d7c","#d9c88f");
   if(fm.rug)fRug(g,fm.rug.x,fm.rug.y,fm.rug.w,fm.rug.h,fm.rug.c1,fm.rug.c2);
   // ----- wall decor
@@ -2298,7 +2313,7 @@ function farmRoute(fm,n,dest){
   const d=fm.desks[n],s=farmSeat(fm,n),gx=d.x-8;let j=-1,bd=1e9;
   for(let i=-1;i<fm.nr;i++){const dd=Math.abs(farmLane(i)-dest.y);if(dd<bd){bd=dd;j=i}}
   const ly=farmLane(j),pts=[{x:s.x,y:s.y},{x:gx,y:s.y},{x:gx,y:ly}];
-  if(dest.x!==gx)pts.push({x:dest.x,y:ly});if(dest.y!==ly)pts.push({x:dest.x,y:dest.y});
+  if(dest.y>fm.LE+1){pts.push({x:40,y:ly},{x:40,y:dest.y},{x:dest.x,y:dest.y})}else{if(dest.x!==gx)pts.push({x:dest.x,y:ly});if(dest.y!==ly)pts.push({x:dest.x,y:dest.y})}
   return pts.filter((p,i)=>i===0||p.x!==pts[i-1].x||p.y!==pts[i-1].y);
 }
 function farmBotState(fm,n,first){
@@ -2360,6 +2375,7 @@ function farmDyn(f,t,dt){
       const sit=false;fChibi(g,b,{x:w.x,y:w.y,st:st,t,face:w.face,walk:w.mode!=="stay",frame:w.frame,hold:w.hold,cheer:false,sleepy:false})}});
   });
   (fm.pets||[]).forEach((p,i)=>ents.push({y:p.y,fn:()=>{p.kind==="cat"?fCat(g,p.x,p.y,t):fDog(g,p.x,p.y,t);if(i===0||(i===1&&!fm.lounge&&false))fZed(g,p.x+(p.kind==="cat"?4:10),p.y-12,t+i*500)}}));
+  farmPrintersDyn(fm,g,t,ents);
   // hover / selected rings under entities
   fm.f_names.forEach(n=>{const w=fm.bs[n],b=BY[n];if(!w||!b)return;const act=hover===n||selected===n;if(!act)return;
     const x=_r(w.x),y=_r(w.y),c=(Math.floor(t/200)&1)?"#ffffff":b.color;
@@ -2444,6 +2460,126 @@ function farmRoomPath(f){
   return[[x0,y0],[x1,y0],[x1,t0],[bx,t0],[bx,t1],[x1,t1],[x1,y1],[x0,y1]];
 }
 
+/* ---------- 3D printers: live stats pushed over the status feed ---------- */
+const PRLS=LS+":printers",PRMAX=8,PRSTALE=15*60000;
+let PR=null,selPrinter=-1,hoverPr=-1;
+try{PR=JSON.parse(localStorage.getItem(PRLS)||"null");if(!PR||!Array.isArray(PR.list)||!PR.list.length)PR=null}catch(e){PR=null}
+function prState(s){s=String(s==null?"":s).toLowerCase().replace(/[\s_-]+/g,"");
+  if(/^(print|printing|running|busy|active|inprogress)$/.test(s))return "printing";
+  if(/^(idle|ready|standby|online|operational|free|cancelled|canceled)$/.test(s))return "idle";
+  if(/^(pause|paused|pausing)$/.test(s))return "paused";
+  if(/^(finish|finished|done|complete|completed|success)$/.test(s))return "finished";
+  if(/^(fail|failed|failure|error|errored)$/.test(s))return "failed";
+  return "offline"}
+const prNum=(v,lo,hi)=>{if(v===null||v===undefined||v===""||typeof v==="boolean")return null;const n=+v;return isFinite(n)?Math.max(lo,Math.min(hi,n)):null};
+function prTs(v){if(v==null||v==="")return null;const t=typeof v==="number"?(v<1e12?v*1000:v):Date.parse(v);return isFinite(t)?t:null}
+function normPrinter(x,i,msgT){x=x&&typeof x==="object"?x:{};
+  return{name:wstr(x.name,24)||("Printer "+(i+1)),model:wstr(x.model,28),state:prState(x.state),job:wstr(x.job,60),progress:prNum(x.progress,0,100),left:prNum(x.time_left_min,0,99999),nozzle:prNum(x.nozzle_c,0,500),bed:prNum(x.bed_c,0,200),ts:prTs(x.updated_at)||msgT}}
+const prCount=()=>PR?PR.list.length:2;
+function handlePrinters(o,m){
+  const now=Date.now();let t=prTs(o.updated)||(m&&m.time?m.time*1000:now);t=Math.min(t,now+300000);
+  if(PR&&PR.t&&t<PR.t)return; // latest message wins
+  const arr=Array.isArray(o.printers)?o.printers:[];if(!arr.length)return;
+  const before=prCount();
+  PR={t,example:o.example===true,list:arr.slice(0,PRMAX).map((x,i)=>normPrinter(x,i,t))};
+  try{localStorage.setItem(PRLS,JSON.stringify(PR))}catch(e){}
+  if(prCount()!==before)FLOORS.forEach(f=>{if(f.fm)layoutFloor(f)});
+  if(selPrinter>=prCount())setPrinterSel(-1);else renderPrinterCard();
+}
+function prList(){const now=Date.now();
+  if(!PR)return[0,1].map(i=>({name:"Printer "+(i+1),model:"",state:"nodata",nodata:true,job:"",progress:null,left:null,nozzle:null,bed:null,ts:0,stale:false,example:false}));
+  return PR.list.map(p=>Object.assign({},p,{stale:now-p.ts>PRSTALE,example:PR.example,nodata:false}))}
+const PRCOL=["#f1793a","#35b8c4","#b794f6","#f2c94c","#ff7eb6","#74b24c","#4d7fc4","#c8473b"];
+const PRSCR={printing:"#7aa2ff",idle:"#9aa4b5",paused:"#f2c94c",finished:"#6fe39c",failed:"#ff6b6b",offline:"#7b8396",nodata:"#7b8396"};
+const prTimeS=m=>{if(m==null)return"";if(m>=6000)return"99H+";if(m>=60){const h=Math.floor(m/60),mm=Math.round(m%60);return h+"H"+(mm<10?"0":"")+(mm>=60?59:mm)}return Math.max(1,Math.round(m))+"M"};
+function prLayout(fm){ // bay geometry in art px (below the desk rows, above the bottom band)
+  const np=fm.np,cols=Math.max(1,Math.min(np,Math.floor((fm.XT-48)/40))),prow=Math.ceil(np/cols),y0=fm.LE+1,h=4+prow*48;
+  const bw=cols*40-8,bx=52+Math.max(0,Math.floor((fm.XT-4-52-bw)/2)),units=[];
+  for(let i=0;i<np;i++){const row=Math.floor(i/cols),rc=Math.min(cols,np-row*cols),col=i-row*cols;units.push({x:bx+Math.floor((bw-(rc*40-8))/2)+col*40,y:y0+4+row*48})}
+  return{cols,prow,x0:bx,bw,y0,y1:y0+h,units,mx:bx-5,my:y0-1,mw:bw+10,mh:h}}
+function fMat(g,x,y,w,h){
+  ol(g,x,y,w,h,"#434a59");fr(g,x+2,y+2,w-4,h-4,"#3a4150");
+  for(let i=x+2;i<x+w-2;i+=4){const c=((i-x)>>2)&1?"#2a2d38":"#f2c94c";fr(g,i,y+1,Math.min(4,x+w-2-i),1,c);fr(g,i,y+h-2,Math.min(4,x+w-2-i),1,c)}
+  for(let yy=y+6;yy<y+h-4;yy+=8)for(let xx=x+4;xx<x+w-4;xx+=8)fr(g,xx,yy,1,1,"#48506a")}
+function fPrinter(g,ux,uy,P,i,t,act){
+  const rm=RM.matches,st=P.nodata?"nodata":P.state,dead=st==="offline"||st==="nodata",live=!dead&&!P.stale;
+  const col=PRCOL[i%8],pco=PRCOL[(i+3)%8],pr=P.progress==null?0:P.progress,on=rm||(Math.floor(t/420)%2===0);
+  if(live&&st==="finished"){const a=rm?.22:.15+.09*Math.sin(t/380);g.fillStyle=`rgba(110,235,150,${a.toFixed(3)})`;g.fillRect(ux-4,uy-5,40,53);g.fillRect(ux-2,uy-3,36,49)}
+  if(live&&st==="failed"&&on){g.fillStyle="rgba(255,64,64,.30)";g.fillRect(ux-4,uy-5,40,53);g.fillRect(ux-2,uy-3,36,49)}
+  // filament spool on top
+  ol(g,ux+8,uy-2,16,6,shade(col,.7));fr(g,ux+9,uy-1,14,4,col);fr(g,ux+9,uy-1,14,1,shade(col,1.25));fr(g,ux+14,uy,4,2,"#2a2d38");
+  // chassis + lid
+  ol(g,ux,uy+3,32,42,"#363c4a");fr(g,ux+1,uy+4,30,1,"#4c5468");
+  const led=dead?"#3a3f4c":st==="printing"?(rm?"#bfe0ff":(Math.sin(t/300)>0?"#bfe0ff":"#7aa2ff")):st==="finished"?"#6fe39c":st==="failed"?(on?"#ff4d4d":"#6a2a2a"):st==="paused"?(on?"#f2c94c":"#6a5a2a"):"#4aa86a";
+  fr(g,ux+4,uy+5,24,1,led);
+  // glass chamber
+  const cx0=ux+3,cy0=uy+7,cw=26,chh=15,bedY=cy0+chh-3;
+  fr(g,ux+2,uy+6,28,17,"#202634");fr(g,cx0,cy0,cw,chh,"#121823");
+  if(st==="printing"&&live)fr(g,cx0,cy0,cw,1,"#cfe4ff");
+  fr(g,cx0+2,bedY,cw-4,2,"#2f3644");fr(g,cx0+2,bedY,cw-4,1,"#5a657c");
+  const ox=ux+16,maxO=9;let objH=0;
+  if(st==="printing"||st==="paused")objH=pr>0?Math.max(1,Math.round(pr/100*maxO)):0;else if(st==="finished")objH=maxO;
+  if(st==="failed"){for(let j=0;j<16;j++)fr(g,ox-8+((j*7+i*3)%17),bedY-2-((j*5)%8),2,1,pco);fr(g,ox+4,cy0+4,1,bedY-cy0-4,pco)}
+  else for(let r=0;r<objH;r++){const hw=4+Math.round(2.5*Math.sin(r*.45+.6));fr(g,ox-hw,bedY-1-r,hw*2,1,r%3===0?shade(pco,.82):pco)}
+  const hx=st==="printing"&&!rm?ux+6+(Math.sin(t/200+i*1.7)*.5+.5)*14:st==="printing"?ux+13:st==="paused"?ux+19:st==="finished"?ux+22:st==="failed"?ux+13:ux+6;
+  const gy=(st==="printing"||st==="paused")?Math.max(cy0+1,bedY-objH-5):cy0+1;
+  fr(g,cx0,gy+3,cw,1,"#7c8698");fr(g,hx,gy,5,4,"#cfd6e2");fr(g,hx,gy,5,1,"#ffffff");fr(g,hx+2,gy+4,1,1,st==="printing"&&live?"#ffa53a":"#8c96a8");
+  if(st==="printing"&&live){g.fillStyle="rgba(255,165,58,.35)";g.fillRect(_r(hx+1),_r(gy+4),3,2)}
+  if(st==="finished"&&live)[[0,2],[1,3],[2,2],[3,1],[4,0]].forEach(([a,b])=>{fr(g,cx0+19+a,cy0+2+b+1,1,1,"#1d5a37");fr(g,cx0+19+a,cy0+2+b,1,1,"#7dffa8")});
+  if(st==="failed"&&live&&on)ftxt(g,"!",cx0+21,cy0+2,"#ff6b6b");
+  fr(g,cx0,cy0,cw,chh,"rgba(150,200,235,.07)");fr(g,cx0+2,cy0+1,1,chh-3,"rgba(255,255,255,.13)");fr(g,cx0+5,cy0+1,3,1,"rgba(255,255,255,.13)");
+  // lower panel + screen
+  fr(g,ux+1,uy+23,30,13,"#2c3240");ol(g,ux+4,uy+24,24,11,"#0b0f16");
+  let lab;
+  if(P.nodata)lab="---";else if(P.stale&&!dead)lab="STALE";
+  else if(st==="printing")lab=(rm||P.left==null||pr==null?0:(Math.floor(t/2500)%2))?prTimeS(P.left):(P.progress==null?"RUN":Math.round(pr)+"%");
+  else lab={idle:"IDLE",paused:"PAUSE",finished:"DONE",failed:"FAIL",offline:"OFF"}[st]||"?";
+  const sc=P.stale&&!dead?"#f2c94c":PRSCR[st];ftxt(g,lab,ux+5+((22-ftw(lab))>>1),uy+26,sc);
+  fr(g,ux+6,uy+31,20,3,"#262c3a");
+  const bw=live||P.stale&&!dead?(st==="finished"?20:(st==="printing"||st==="paused"||st==="failed")&&P.progress!=null?Math.round(20*pr/100):0):0;
+  if(bw>0)fr(g,ux+6,uy+31,bw,3,sc);
+  // name plaque
+  const pl=P.example?["#f2c94c","#fbe38a","#2a1a10"]:P.nodata?["#5a6275","#7b8396","#eef0f6"]:["#b8803f","#d79d58","#2a1a10"],cyc=!rm&&(P.example||P.nodata)&&(Math.floor(t/2200+i*.7)%2===1);
+  ol(g,ux+1,uy+37,30,8,pl[0]);fr(g,ux+2,uy+38,28,1,pl[1]);
+  const nm=(cyc?(P.example?"EXAMPLE":"NO DATA"):rm&&P.example?P.name.slice(0,3)+" EX":P.name).toUpperCase().slice(0,7);ftxt(g,nm,ux+1+((30-ftw(nm))>>1),uy+39,pl[2]);
+  if(dead){g.fillStyle=P.nodata?"rgba(16,18,28,.42)":"rgba(16,18,28,.55)";g.fillRect(ux-1,uy-3,34,50);if(P.nodata){ftxt(g,"NO",cx0+((cw-7)>>1),cy0+2,"#dfe5f2");ftxt(g,"DATA",cx0+((cw-15)>>1),cy0+8,"#dfe5f2")}}else if(P.stale){g.fillStyle="rgba(16,18,28,.28)";g.fillRect(ux-1,uy-3,34,50)}
+  if(act){const c=(Math.floor(t/200)&1)?"#ffffff":"#f2c94c";fr(g,ux-2,uy-4,36,1,c);fr(g,ux-2,uy+46,36,1,c);fr(g,ux-2,uy-4,1,51,c);fr(g,ux+33,uy-4,1,51,c)}
+}
+function farmPrintersDyn(fm,g,t,ents){
+  const pb=fm.pb;if(!pb)return;const L=prList(),k=fm.k;fm.prHit=[];
+  L.forEach((P,i)=>{const u=pb.units[i];if(!u)return;
+    fm.prHit.push({i,x0:(fm.ox+u.x-2)*k,x1:(fm.ox+u.x+34)*k,y0:(fm.oy+u.y-3)*k,y1:(fm.oy+u.y+46)*k});
+    ents.push({y:u.y+46,fn:()=>fPrinter(g,u.x,u.y,P,i,t,hoverPr===i||selPrinter===i)})});
+}
+function pickPrinter(f,x,y){const h=f.fm&&f.fm.prHit;if(!h)return-1;for(const r of h)if(x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1)return r.i;return-1}
+function setPrinterSel(i){if(i>=0&&selected)deselect();selPrinter=i;renderPrinterCard()}
+const PRLAB={printing:"Printing",idle:"Idle",paused:"Paused",finished:"Finished",failed:"Failed",offline:"Offline",nodata:"Not connected yet"};
+const PRBADGE={printing:"working",idle:"idle",paused:"waiting",finished:"done",failed:"blocked",offline:"idle",nodata:"idle"};
+function prLeftTxt(m){if(m==null)return"—";if(m<1)return"under 1 min";const h=Math.floor(m/60),mm=Math.round(m%60);return h?(mm>=60?h+1+" h":h+" h "+mm+" min"):mm+" min"}
+function renderPrinterCard(){
+  const c=$("pcard");if(!c)return;if(selPrinter<0){c.style.display="none";return}
+  const P=prList()[selPrinter];if(!P){selPrinter=-1;c.style.display="none";return}
+  const st=P.nodata?"nodata":P.state,col=PRCOL[selPrinter%8],tv=v=>v==null?"—":Math.round(v)+" °C";
+  let h=`<div class="hd"><div class="av"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="3" y="5" width="18" height="16" rx="2" fill="#363c4a" stroke="#1a1d26" stroke-width="1.5"/><rect x="5" y="8" width="14" height="8" fill="#121823"/><rect x="8" y="2" width="8" height="3" rx="1" fill="${col}"/><rect x="7" y="18" width="10" height="2" fill="${PRSCR[st]}"/></svg></div><div class="t"><h3>${esc(P.name)}</h3><div class="zone">${esc(P.model||"Bambu Lab printer")}</div></div><span class="badge ${PRBADGE[st]}">${PRLAB[st]}</span><button class="x" id="pcx" aria-label="Close">×</button></div>`;
+  if(P.nodata){h+=`<div class="v m">Not connected yet. Live stats show up here once the printer data starts arriving. Nothing on this card is real data.</div>`}
+  else{
+    h+=`<div class="v">${P.job?esc(P.job):'<span style="color:var(--faint)">No job reported</span>'}</div>`;
+    if(P.progress!=null)h+=`<div class="pb" style="--pc:${PRSCR[st]}"><i style="width:${P.progress}%"></i></div>`;
+    h+=`<div class="pg"><div><small>Progress</small><b>${P.progress==null?"—":Math.round(P.progress)+"%"}</b></div><div><small>Time left</small><b>${st==="printing"||st==="paused"?prLeftTxt(P.left):"—"}</b></div><div><small>Nozzle</small><b>${tv(P.nozzle)}</b></div><div><small>Bed</small><b>${tv(P.bed)}</b></div></div>`;
+    const age=Math.max(0,Math.round((Date.now()-P.ts)/60000));
+    if(P.example)h+=`<div class="ptag ex">Example data. This is not a real printer.</div>`;
+    if(P.stale)h+=`<div class="ptag st">Stale. No update for ${age>=60?Math.floor(age/60)+" h "+(age%60)+" min":age+" min"}, so these numbers may be out of date.</div>`;
+    h+=`<div class="u">updated ${ago(P.ts/1000)}</div>`;
+  }
+  c.innerHTML=h;c.style.display="block";c.style.borderColor=hexA(col,.7);{const f=FLOORS.find(x=>x.fm),u=f&&f.fm.pb&&f.fm.pb.units[selPrinter];
+    if(u&&matchMedia("(min-width:901px) and (min-height:521px)").matches){const cr=f.cv.getBoundingClientRect(),k=f.fm.k,w=c.offsetWidth||400;
+      c.style.left=Math.round(Math.max(cr.left+4,Math.min(cr.right-w-4,cr.left+(f.fm.ox+u.x+16)*k-w/2)))+"px";c.style.bottom=Math.round(innerHeight-(cr.top+(f.fm.oy+f.fm.pb.y0)*k)+8)+"px";c.style.top="auto"}
+    else{c.style.left="";c.style.bottom="auto";c.style.top=(Math.max(110,f?Math.round(f.cv.getBoundingClientRect().top):110)+6)+"px"}
+  }
+  const x=$("pcx");if(x)x.onclick=()=>setPrinterSel(-1);
+}
+setInterval(()=>{if(selPrinter>=0&&!document.hidden)renderPrinterCard()},20000);
+
 /* ---------- frame loop ---------- */
 let lastDraw=0;
 function drawFloor(f,t){
@@ -2514,10 +2650,11 @@ function buildFloorDom(f){
   f.sec=sec;f.stageEl=sec.firstChild;f.cv=sec.querySelector("canvas");f.ros=sec.querySelector(".froster");
   f.mainx=f.cv.getContext("2d");f.bgc=document.createElement("canvas");f.bgx=f.bgc.getContext("2d");
   const cvs=f.cv;
-  cvs.addEventListener("mousemove",e=>{const r=cvs.getBoundingClientRect();const p=pick(f,e.clientX-r.left,e.clientY-r.top);if(p!==hover){hover=p;cvs.style.cursor=p?"pointer":"default"}});
-  cvs.addEventListener("mouseleave",()=>hover=null);
+  cvs.addEventListener("mousemove",e=>{const r=cvs.getBoundingClientRect();const p=pick(f,e.clientX-r.left,e.clientY-r.top);if(p!==hover){hover=p;cvs.style.cursor=p?"pointer":"default"}{const pi=p?-1:pickPrinter(f,e.clientX-r.left,e.clientY-r.top);hoverPr=pi;if(pi>=0)cvs.style.cursor="pointer"}});
+  cvs.addEventListener("mouseleave",()=>{hover=null;hoverPr=-1});
   cvs.addEventListener("click",e=>{const r=cvs.getBoundingClientRect();const p=pick(f,e.clientX-r.left,e.clientY-r.top);
-    if(p){if(selected===p)deselect();else{selected=p;openSet.add(p);renderPanels();if(!PHONE)scrollToCard(p)}}else if(selected)deselect()});
+    if(!p){const pi=pickPrinter(f,e.clientX-r.left,e.clientY-r.top);if(pi>=0){setPrinterSel(pi===selPrinter?-1:pi);return}}
+    if(p){if(selPrinter>=0)setPrinterSel(-1);if(selected===p)deselect();else{selected=p;openSet.add(p);renderPanels();if(!PHONE)scrollToCard(p)}}else{if(selPrinter>=0)setPrinterSel(-1);if(selected)deselect()}});
   $("floors").appendChild(sec);
   if(window.__ro)__ro.observe(f.stageEl);
 }
@@ -2587,6 +2724,7 @@ function updateXcar(){
   c.style.transform=`translateY(${(fp+.5)*seg-Math.max(6,seg*.42)/2}px)`;
 }
 function showCard(){
+  if(selected&&selPrinter>=0){selPrinter=-1;renderPrinterCard()}
   const c=$("card");if(!selected){c.style.display="none";return}
   const n=selected,s=state[n],b=BY[n];
   c.innerHTML=`<div class="hd"><div class="av">${avSVG(b)}</div><div class="t"><h3>${esc(n)}</h3><div class="zone">${esc(b.floor)} · ${esc(b.role||"Bot")}</div></div><span class="badge ${s.status}">${LABEL[s.status]}</span><button class="x" id="cx" aria-label="Close">×</button></div><div class="v">${esc(s.job||(!s.note?"No current job":s.note))}</div>${s.job&&s.note?`<div class="v m">${esc(s.note)}</div>`:""}<div class="u">${esc(tfmt(s.ts))} · ${ago(s.ts)}</div>`;
@@ -2675,6 +2813,7 @@ document.addEventListener("click",e=>{
   if(el.classList.contains("rc")){if(openSet.has(n)){openSet.delete(n);if(selected===n)selected=null}else{openSet.add(n);selected=n}renderPanels()}
   else{if(selected===n){deselect()}else{selected=n;openSet.add(n);renderPanels();scrollToCard(n)}}});
 addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&selPrinter>=0){setPrinterSel(-1);return}
   if(e.key==="Escape"&&selected){deselect();return}
   if(!OK||view!=="office"||PHONE||e.altKey||e.ctrlKey||e.metaKey)return;
   const t=e.target;if(t&&t.closest&&t.closest("input,textarea,select"))return;
@@ -2687,6 +2826,7 @@ window.__office={
   rects:()=>JSON.parse(JSON.stringify(LRECT)),hit:()=>JSON.parse(JSON.stringify(HIT)),
   dim:()=>({W:CUR?CUR.W:0,H:CUR?CUR.H:0,PHONE,floors:FLOORS.length,cur:curFloor}),
   floors:()=>FLOORS.map(f=>({name:f.name,idx:f.idx,theme:f.theme,bots:f.bots.slice(),W:f.W,H:f.H,FY:f.FY,S:f.S,rects:Object.fromEntries(f.bots.filter(n=>LRECT[n]).map(n=>[n,LRECT[n]]))})),
+  printers:()=>({PR,list:prList(),hit:(FLOORS.find(x=>x.fm)||{fm:{}}).fm.prHit,np:prCount(),sel:selPrinter}),
   farm:()=>{const f=FLOORS.find(x=>x.fm);if(!f)return null;const fm=f.fm;return{A:fm.A,C:fm.C,R:fm.R,nd:fm.nd,nr:fm.nr,bs:Object.fromEntries(Object.entries(fm.bs||{}).map(([n,w])=>[n,{mode:w.mode,x:Math.round(w.x),y:Math.round(w.y),last:w.last}])),dests:fm.dests.map(d=>d.k)}},
   farmWalk:(n,k)=>{const f=FLOORS.find(x=>x.fm);if(!f)return false;const fm=f.fm;const d=fm.dests.find(x=>x.k===k)||fm.dests[0];return farmWalkTo(fm,n,d)},
   go:i=>goFloor(i),car:()=>JSON.parse(JSON.stringify({at:CAR.at,run:CAR.run,st:CARST})),cur:()=>curFloor
@@ -2746,7 +2886,7 @@ function normStat(x){
   const tn=wstr(x.tone,5).toLowerCase();return{label:l,value:v,sub:wstr(x.sub||x.s,26),tone:["good","warn","bad"].includes(tn)?tn:""};
 }
 function handleWidget(o,m){
-  const id=wstr(o.widget,24).toLowerCase().replace(/[^a-z0-9_-]/g,"");if(!id||id==="weather")return;
+  const id=wstr(o.widget,24).toLowerCase().replace(/[^a-z0-9_-]/g,"");if(id==="printers"){handlePrinters(o,m);return}if(!id||id==="weather")return;
   let t=Date.parse(o.updated);if(!isFinite(t))t=(m.time||Date.now()/1000)*1000;t=Math.min(t,Date.now()+5*60000);
   if(WG[id]&&t<WG[id].t)return; // an older message replayed after a newer one
   WG[id]={t,title:wstr(o.title,60),note:wstr(o.note,300),example:!!o.example,
