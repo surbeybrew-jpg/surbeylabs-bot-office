@@ -698,21 +698,35 @@ const KEYRE=/^[A-Za-z0-9_-]{6,128}$/;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function parseKeys(text,bareAs){
-  let h=String(text||"").trim();
-  const i=h.indexOf("#");
+  let h=String(text||"");
+  h=h.replace(/[\u200B-\u200D\u2060\uFEFF]/g,"").replace(/&amp;/gi,"&").trim();
+  const md=h.match(/\((https?:\/\/[^)\s]+)\)/i); if(md)h=md[1];           // markdown [text](link)
+  h=h.replace(/^[\s<"'(]+/,"").replace(/[\s>"').,;\]]+$/,"");
+  for(let n=0;n<2&&h.indexOf("#")<0&&/%[0-9a-f]{2}/i.test(h);n++){try{const d=decodeURIComponent(h);if(d===h)break;h=d}catch(e){break}}
+  h=h.replace(/&amp;/gi,"&");
+  let i=h.indexOf("#");
+  if(i<0){const m=h.match(/[?&](?=[oc]=)/i); if(m&&(/^https?:\/\//i.test(h)||h[0]==="?")) i=m.index;}
   if(i>=0)h=h.slice(i+1); else if(/^https?:\/\//i.test(h)||/\.html(\?|$)/i.test(h))h="";
   try{h=decodeURIComponent(h)}catch(e){}
-  h=h.trim();
+  h=h.replace(/[\u200B-\u200D\u2060\uFEFF]/g,"").replace(/&amp;/gi,"&");
+  if(/[oc]=/i.test(h))h=h.replace(/\s+/g,""); else h=h.trim();   // bare keys: keep spaces so junk doesn't become a "key"
+  const j=h.indexOf("#"); if(j>=0)h=h.slice(j+1);
+  h=h.replace(/[\s>"').,;\]]+$/,"");
   const out={o:"",c:""};
   if(!h)return out;
-  if(/(^|&)[oc]=/.test(h)){
-    h.split("&").forEach(p=>{const j=p.indexOf("=");if(j<0)return;const k=p.slice(0,j),v=p.slice(j+1).trim();if((k==="o"||k==="c")&&!out[k])out[k]=v});
+  if(/(^|&)[oc]=/i.test(h)){
+    h.split("&").forEach(p=>{const q=p.indexOf("=");if(q<0)return;const k=p.slice(0,q).toLowerCase(),v=p.slice(q+1).trim();if((k==="o"||k==="c")&&!out[k])out[k]=v});
   }else out[bareAs==="c"?"c":"o"]=h;
   return out;
 }
 let stored={o:"",c:""};
 try{const j=JSON.parse(lsGet(KEYS_LS)||"null");if(j&&typeof j==="object")stored={o:String(j.o||""),c:String(j.c||"")}}catch(e){}
-const fromHash=parseKeys(location.hash,"o");
+let bootText=location.hash;
+if(!bootText){ // tolerate links whose # fragment got encoded into the path or moved into the query
+  const ps=location.pathname+location.search;
+  if(/%23/i.test(ps))bootText=ps; else if(/[?&][oc]=/i.test(location.search))bootText=location.search;
+}
+const fromHash=parseKeys(bootText,"o");
 const officeKey=KEYRE.test(fromHash.o)?fromHash.o:(KEYRE.test(stored.o)?stored.o:"");
 const cmdKey=KEYRE.test(fromHash.c)?fromHash.c:(KEYRE.test(stored.c)?stored.c:"");
 if(officeKey||cmdKey)lsSet(KEYS_LS,JSON.stringify({o:officeKey,c:cmdKey}));

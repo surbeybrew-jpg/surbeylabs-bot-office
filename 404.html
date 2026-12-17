@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>SurbeyLabs · Bot Office</title>
+<script>
+/* If a link's # fragment was percent-encoded into the path (…/%23o%3D…%26c%3D…), send it to the page as a real # fragment. */
+(function(){
+  var base=/^\/surbeylabs-bot-office(\/|$)/.test(location.pathname)?"/surbeylabs-bot-office/":"/";
+  var rest=location.pathname.slice(base.length)+location.search;
+  var m=rest.match(/%23(.*)$/i);
+  location.replace(base+(m?"#"+m[1]:location.hash));
+})();
+</script></head>
+<body><p><a href="./">Open the Bot Office</a></p></body></html>
