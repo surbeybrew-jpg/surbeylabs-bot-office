@@ -3094,15 +3094,48 @@ function main(){
 
   function disarm(b){const s=state[b.dataset.cmd];if(s.armTimer){clearTimeout(s.armTimer);s.armTimer=null}if(s.armed){s.armed=false;b.classList.remove("armed");if(!s.busy&&Date.now()>=s.coolUntil)setSt(b,"","")}}
 
+  /* Dec 16, 2026: ntfy.sh refuses publishes sent from web pages (HTTP 403), so commands go to public
+     ntfy-compatible servers on a channel derived from the command key (SHA-256, the key itself is not sent).
+     The box relay picks them up there and mirrors them onto the ntfy.sh command topic for the PC SmartDrop listener.
+     ntfy.sh stays as a last try in case it accepts web publishes again. */
+  const CMD_ALT_SERVERS=["https://ntfy.envs.net/","https://ntfy.adminforge.de/"];
+  let cmdAltTopicP=null;
+  function cmdAltTopic(){
+    if(!cmdAltTopicP)cmdAltTopicP=(async()=>{
+      const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("surbeylabs-cmd-alt-v1:"+cmdKey));
+      return "slc-"+[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40);
+    })();
+    return cmdAltTopicP;
+  }
+  async function postCmd(payload){
+    let why="no connection";
+    try{
+      const t=await cmdAltTopic();
+      for(const base of CMD_ALT_SERVERS){
+        try{
+          const res=await fetch(base+t,{method:"POST",body:payload});
+          if(res.ok)return {ok:true,why:""};
+          why="HTTP "+res.status;
+        }catch(e){why="no connection"}
+      }
+    }catch(e){}
+    try{
+      const res=await fetch("https://ntfy.sh/"+encodeURIComponent(cmdKey),{method:"POST",body:payload});
+      if(res.ok)return {ok:true,why:""};
+      why=why==="no connection"?"HTTP "+res.status:why;
+    }catch(e){}
+    return {ok:false,why:why};
+  }
+
   async function send(b,cmdOver,okText){
     const cmd=cmdOver||b.dataset.cmd,s=state[b.dataset.cmd];
     s.busy=true;b.classList.add("cool");b.classList.remove("sent","failed");
     setSt(b,"sending","Sending…");
     let ok=false,why="";
-    try{
-      const res=await fetch("https://ntfy.sh/"+encodeURIComponent(cmdKey),{method:"POST",body:JSON.stringify({cmd:cmd,n:Date.now().toString(36)})});
-      ok=res.ok;if(!ok)why="HTTP "+res.status;
-    }catch(e){why="no connection"}
+    {
+      const r=await postCmd(JSON.stringify({cmd:cmd,n:Date.now().toString(36)+Math.random().toString(36).slice(2,6)}));
+      ok=r.ok;why=r.why;
+    }
     const now=Date.now();
     s.busy=false;
     recent.unshift({cmd:cmd,ts:now,ok:ok});saveRecent();renderRecent();
@@ -3178,10 +3211,10 @@ function main(){
     }
     sdCancelDisarm();sdCancel.disabled=true;
     let ok=false,why="";
-    try{
-      const res=await fetch("https://ntfy.sh/"+encodeURIComponent(cmdKey),{method:"POST",body:JSON.stringify({cmd:"smartdrop_cancel",sd:"reset",n:Date.now().toString(36)})});
-      ok=res.ok;if(!ok)why="HTTP "+res.status;
-    }catch(err){why="no connection"}
+    {
+      const r=await postCmd(JSON.stringify({cmd:"smartdrop_cancel",sd:"reset",n:Date.now().toString(36)+Math.random().toString(36).slice(2,6)}));
+      ok=r.ok;why=r.why;
+    }
     sdCancel.disabled=false;
     const now=Date.now();
     recent.unshift({cmd:"smartdrop_cancel",ts:now,ok:ok});saveRecent();renderRecent();
